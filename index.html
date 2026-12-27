@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dpcCxVH3ccUFz1qhi1t1lXun3q/oJNG23EjEdOVM1Hs='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5fkGhVkGR9TujlhuJNPU5tm1VcVSn7hmub2dWbPAIrw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1b1c1f">
@@ -119,6 +119,12 @@ aside>.row{margin:24px 20px 15px}
 #line{font-size:17px;margin:7px 0 2px;max-height:150px;overflow:auto}
 #notes{margin:0 0 20px}
 .detail label{font-weight:600}
+.paceRow{display:flex;align-items:center;gap:9px 13px;flex-wrap:wrap;margin:0 0 15px;font-size:14px}
+.paceRow label{font-weight:600}
+.paceRow select{font:inherit;color:var(--ink);border:1px solid #c9cbd0;border-radius:8px;background:white;min-height:40px;max-width:100%;padding:4px 9px;cursor:pointer}
+.paceRow small{flex:1 1 190px}
+.fullPace{margin:-7px 0 22px}
+#paceHint.warn{font-weight:600;color:#ab3416}
 #reviewState{font-size:13px;color:var(--muted)}
 #reviewState[data-status=approved],button[data-status=approved] small{color:#147052}
 #reviewState[data-status=rejected],button[data-status=rejected] small{color:var(--rust)}
@@ -191,6 +197,9 @@ aside>.row{margin:24px 20px 15px}
  .reviewActions button:not(.plain){flex:1 0 auto}
  #promptSize{font-size:11px}
  #copy{font-size:12px}
+ .paceRow select{min-height:44px;font-size:16px}
+ .paceRow{column-gap:8px}.fullPace{margin:6px 0 16px}
+ .fullPace select{font-size:14px}
  textarea{font-size:16px}.detail{padding:14px}#which{font-size:15px}.pair{gap:4px}
  #original{margin-top:12px}#line{font-size:16px}
  .project,.sheet>.row:first-child{align-items:start;flex-direction:column;gap:4px}
@@ -317,6 +326,15 @@ aside>.row{margin:24px 20px 15px}
     </label>
    </div>
   </fieldset>
+  <div class="paceRow fullPace">
+   <label for="globalPace">全片节奏</label>
+   <select id="globalPace" name="pace">
+    <option value="fast" selected>爽剧快节奏 · 5.5 字/秒</option>
+    <option value="rush">极速反击 · 6.1 字/秒</option>
+    <option value="story">剧情自然 · 4.6 字/秒</option>
+   </select>
+   <small>语速为提示词建议，剧情转折时才短停。</small>
+  </div>
   <div class="row bottom">
    <div class="spec"><svg class="i"><use href="#timeI"/></svg>3 分钟<span></span>18 段 × 10 秒<span></span>9:16 竖屏</div>
    <button class="primary" type="submit" id="arrange">编排分镜<svg class="i"><use href="#nextI"/></svg></button>
@@ -334,6 +352,15 @@ aside>.row{margin:24px 20px 15px}
     </div>
     <div id="original"><div class="sub" id="quoted"></div><p id="line"></p></div>
     <p id="notes"></p>
+    <div class="paceRow">
+     <label for="shotPace">本段节奏</label>
+     <select id="shotPace" name="shotPace" aria-describedby="paceHint">
+      <option value="fast">爽剧快节奏</option>
+      <option value="rush">极速反击</option>
+      <option value="story">剧情自然</option>
+     </select>
+     <small id="paceHint" role="status"></small>
+    </div>
     <div class="row editHead"><label for="prompt">H3 分镜提示词</label><span id="reviewState" role="status"></span></div>
     <textarea id="prompt" rows="5" name="prompt" maxlength="7000" aria-describedby="promptSize" placeholder="在这里直接修改镜头、表演和对白"></textarea>
     <div class="row"><span class="sub" id="promptSize"></span><button id="copy" class="plain">复制本段提示词</button></div>
@@ -365,6 +392,7 @@ aside>.row{margin:24px 20px 15px}
  <div class="row"><h2 id="howTitle">使用指南</h2><button class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
  <h3>导入素材</h3><p>按剧情顺序添加最多 5 集原片，或直接导入剧本和字幕。视频合计不超过 1 GB，浏览器支持的编码可以直接播放。没有素材时，点「体验示例」查看原创短剧的完整分镜。</p>
  <h3>核对分镜</h3><p>前 6 段用开场模板调整叙事顺序，后 12 段按原剧情向前推进。网页根据文字和时间码编排草稿，未识别语音和画面内容。只有视频时按时长分配参考点，请逐段核对、补充动作与对白。</p>
+ <p>可先选全片节奏，再按剧情单独调整某一段。口播窗口按原文粗估，不改变原片速度。遇到超长台词，请先分配到相邻分镜再送审。</p>
  <h3>修改与复审</h3><p>点击提示词直接编辑。需要返工时点「打回修改」填写意见，手动修改或用本地模板改写这一段，再点「重新送审」。网页仅记录本次审阅，不会发送给其他人或生成视频。</p>
  <h3>交给制作台</h3><p>TXT 适合审阅，JSON 可导入本机 H3 制作台的手动项目。网页不会调用付费接口，也不会保存历史。离开页面前请先导出。</p>
 </dialog>
@@ -548,19 +576,64 @@ aside>.row{margin:24px 20px 15px}
   };
   const beats = {
     conflict: ['冲突前置','补足起因','交代关系','跟住动作','收紧节奏','接入正片'],
-    suspense: ['悬念倒叙','回到起点','交代现场','带出线索','留出停顿','接入正片'],
+    suspense: ['悬念倒叙','回到起点','交代现场','带出线索','收束疑问','接入正片'],
     contrast: ['反差开场','对照前后','回看起因','还原关系','压住情绪','接入正片']
   };
   const story = ['回归原序','跟进人物','交代处境','听清回应','延续动作','展开细节',
-    '聚焦人物','观察反应','顺势推进','放慢一拍','收紧景别','留悬念'];
+    '聚焦人物','观察反应','顺势推进','压低再起','收紧景别','留悬念'];
   const staging = [
     '首帧直接进入原片动作，省去片头。','中景交代主体与环境的位置。','平视近景，保持视线方向。',
-    '跟随原有动作，镜头停在动作落点。','减慢推进，留半拍呼吸。','沿原有动作方向接入后段。',
+    '跟随原有动作，落点处切景。','只推一次，抵达近景立刻稳住。','沿原有动作方向接入后段。',
     '回到原剧情顺序，先用中景交代空间。','镜头跟随主体，不抢动作。','同侧机位，保留环境层次。',
-    '反应留足半拍，不做夸张表情。','顺着主体运动方向轻跟。','取原画面已有细节，浅景深。',
-    '保持平视，缓推至近景。','固定机位，捕捉自然停顿。','中景接动作，保持轴线。',
-    '稳定镜头，给情绪留出余地。','收至近景，保留自然呼吸。','在原文末句或动作落点切断，不补结局。'
+    '反应与上一处动作相接，表情克制。','顺着主体运动方向轻跟。','取原画面已有细节，浅景深。',
+    '保持平视，切到近景。','固定机位，让表演带节奏。','中景接动作，保持轴线。',
+    '机位不动，靠表演强弱推进。','收至近景，保留自然呼吸。','在原文末句或动作落点切断，不补结局。'
   ];
+  const speeds={
+    fast:{name:'爽剧快节奏',rate:5.5,inAt:0.2,beat:'短句紧接，轻重分明，重音后立刻推进'},
+    rush:{name:'极速反击',rate:6.1,inAt:0.1,beat:'抢先起句，弱读衔接词，反击处利落收声'},
+    story:{name:'剧情自然',rate:4.6,inAt:0.3,beat:'生活化接话，按意群换气，尾音干净'}
+  };
+  function cadence(row,key) {
+    const pace=Object.hasOwn(speeds,key)?key:'fast',spec=speeds[pace];
+    const line=row.dialogue||'',n=(line.match(/[\p{L}\p{N}]/gu)||[]).length;
+    const focus=patterns.demand.test(line)?'开头用力，过程压低，关键字咬实即收。':
+      patterns.turn.test(line)?'转折前压低，揭示处提亮，最后几个字轻收。':
+      patterns.question.test(line)?'前半句连贯推进，疑问落在关键词，句尾不拉长。':
+      '首字干净，重读信息词，其余轻带。';
+    const intro='【声画节奏】'+spec.name+'。';
+    let paceText,paceSummary,overload=false;
+    if(n){
+      const start=spec.inAt;
+      const turn=patterns.turn.test(line)&&n>=7;
+      const breaks=Math.min(3,(line.match(/[，,、；;。！？!?](?=.)/gu)||[]).length);
+      const duration=Math.ceil((n/spec.rate+breaks*0.08+(turn?0.15:0))*10)/10;
+      const end=(start+duration).toFixed(1);
+      overload=Number(end)>9.8;
+      const range=start+'–'+end+' 秒';
+      paceSummary='原句 '+n+' 字，约 '+spec.rate+' 字/秒，'+(overload?'预计需 '+duration+' 秒，超出单段窗口，请按原句拆段。':'建议在 '+range+'内说完。');
+      const windowText=overload?'约需 '+duration+' 秒，超出本段时长，先按原句自然断点拆段，不抢读、不删词。':
+        range+'按原句发声，'+(turn?'仅在剧情转折处短停约 0.15 秒。':'不留刻意停顿。');
+      const picture=patterns.detail.test(line)?'若原画面已有对应物件，在信息词处切入细节，声音连贯。':
+        '重音落点对齐原有表演，画面与台词同时推进。';
+      paceText=intro+'首帧入戏，约 '+start+' 秒开口，目标约 '+spec.rate+' 字/秒。'+
+        windowText+spec.beat+'，字头清楚。'+focus+picture+
+        '句末衔接原有动作或场景细节，环境声连续。不拉长反应，不加戏，缺少后续素材时预留剪点。';
+    }else{
+      paceSummary='本段无已标注对白，按动作编排，保留现场声。';
+      const cut=pace==='rush'?'1.2':pace==='fast'?'1.8':'2.4';
+      paceText=intro+'0–'+cut+' 秒直接交代画面重点，不铺空镜。随后跟进原有动作，细节在关键落点切入，保持视线方向。'+
+        '动作声与画面同步，重点声突出后收回环境声。仅剧情需要时短停，不慢放、不补动作或对白。';
+    }
+    return {pace,paceText,paceSummary,overload};
+  }
+  function retime(row,key) {
+    const next=cadence(row,key);
+    const hadGuide=row.paceText&&row.prompt.includes(row.paceText);
+    const prompt=hadGuide?row.prompt.replace(row.paceText,()=>next.paceText):
+      row.prompt.trimEnd()+'\n\n'+next.paceText;
+    return {...next,prompt};
+  }
   const isTime = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
   const compact = (text, n) => Array.from(text).length <= n ? text : Array.from(text).slice(0, n).join('') + '…';
   function prepare(lines) {
@@ -611,7 +684,7 @@ aside>.row{margin:24px 20px 15px}
     const others = rows.filter(row=>!lead.includes(row));
     return lead.concat(choose(others,6-lead.length));
   }
-  function build({videos=[], lines=[], template='conflict'}={}) {
+  function build({videos=[], lines=[], template='conflict', pace='fast'}={}) {
     const kind = Object.hasOwn(beats, template) ? template : 'conflict';
     const durations = videos.length ? videos.map(v=>isTime(v?.duration) && v.duration>0 ? v.duration : 0) : [0];
     const total = durations.reduce((a,b)=>a+b,0);
@@ -643,29 +716,29 @@ aside>.row{margin:24px 20px 15px}
       const lens = row?.flags.detail ? '用近摄突出原文中的关键物件。' :
         row?.flags.move ? '沿动作方向短跟，避免跳轴。' : staging[i];
       const mark = !total ? '待配参考画面' : row?.source ? '按字幕时间定位' : '按时长估位，需核对画面';
-      const description = (row ? label+' · ' : '')+lens+'（'+mark+'）'+
-        (dialogue.length>36 ? '原句较长，送审前请按停顿拆分。' : '');
+      const description = (row ? label+' · ' : '')+lens+'（'+mark+'）';
       let sound = '只保留现场环境声，不补对白。';
       if (dialogue) {
         const off = /旁白|画外|独白|内心|电话里|录音|免提|\b(?:OS|VO)\b/i.test(speaker);
         sound = (off ? '画外发声（'+speaker+'），画面人物不跟读。' :
           (speaker ? '仅'+speaker+'开口。' : '按原片核对发言人，仅该角色开口。'))+
-          '按原句自然停连，保留呼吸。“'+dialogue+'”';
+          '原句“'+dialogue+'”';
       }
       const action = row && !dialogue ? '按原文拍摄“'+row.text+'”。' : '';
       const transition = i===0 ? '开场直接入戏。' : i===6 ? '按原剧情顺接。' : '';
       const prompt = '竖屏 9:16，10 秒。沿用参考画面的人物、服装、光线与空间关系。'+
         transition+action+lens+sound+'不加字幕、水印或配乐。';
-      return { title, dialogue, speaker, description, prompt, action: row && !dialogue ? row.text : '', ...location };
+      const shot={ title, dialogue, speaker, description, prompt, action: row && !dialogue ? row.text : '', ...location };
+      return {...shot,...retime(shot,pace)};
     });
   }
   // Reframe one shot without changing the script selection or reference point.
   function revise(row, comment) {
-    const original = row.prompt.trim().split('\n\n【本段修订】')[0];
+    const original = row.revision ? row.prompt.replace(row.revision,'').trim() : row.prompt.trim();
     const suggestions = [];
     if (/表情|语气|声音|说话|台词|自然|生硬|僵硬|口型|对白/.test(comment)) {
       suggestions.push(row.dialogue ?
-        '听完对方再接话，在原句的停顿处换气，句末放轻。仅发言人开口，其他人用视线回应。' :
+        '接话紧凑，按原句意群换气，字头清楚。保持原有声源，非发言人不跟读。' :
         '保持无对白，用一次视线转移表现情绪，不安排额外口型。');
     }
     if (/镜头|运镜|构图|抖|近景|远景|特写/.test(comment)) {
@@ -678,9 +751,10 @@ aside>.row{margin:24px 20px 15px}
     const anchor = row.dialogue ? '保留原句“' + row.dialogue + '”' :
       row.action ? '沿用原文动作“' + row.action + '”' : '沿用选定的原片参考点。';
     const body = original || '竖屏 9:16，10 秒。' + anchor;
-    return body + '\n\n【本段修订】' + suggestions.join('') + '以本次要求为准。' + comment;
+    const revision='\n\n【本段修订】' + suggestions.join('') + '以本次要求为准。' + comment;
+    return body.endsWith(revision) ? body : body + revision;
   }
-  window.JuchaoPlan = Object.freeze({build,revise});
+  window.JuchaoPlan = Object.freeze({build,revise,retime});
 })();
 
 (() => {
@@ -715,18 +789,18 @@ const exampleDirections=[
  '推门铃响，沈禾低头把卷帘门钥匙从环上取下。中近景，视线落在柜台的纸箱上，最后几个字轻一点。',
  '从沈禾肩后看陈叔。他抬手指了指褪色的木柜，手指停在第二个抽屉前，声音压低。',
  '沈禾从相机包里取出一台磨花的黑色胶片机，拇指擦过背带上的补丁。焦点从背带移到她抬起的眼睛。',
- '开场特写，沈禾的手指刚碰到胶片机后盖的卡扣，陈叔的手突然按住机身。切陈叔半身，他急促地喊出前两个字，确认卡扣没开才说完后半句。',
+ '首帧特写，沈禾碰到相机后盖卡扣。陈叔喊出“别动”时按住机身，切他半身，迅速接上后半句，视线紧盯卡扣。',
  '沈禾收回手，望着扣紧的相机后盖。说到“一张”时才转向陈叔，像在确认一件记错的小事。',
- '陈叔把黑色暗袋放在台面。镜头随暗袋轻移，他避开沈禾的目光，半句后略停，尾音压低。',
- '暗房安全灯下，从水面高度拍显影盘，白色相纸的一角带出细碎水纹，底片影像慢慢浮出来。',
+ '陈叔边说边把黑色暗袋放在台面。镜头随暗袋轻移，他避开沈禾的目光，后半句压低但不拖尾。',
+ '暗房安全灯下，从水面高度拍显影盘，白色相纸的一角带出细碎水纹，切到浮现的底片影像。',
  '镜头贴近显影盘，模糊的公交站牌显现。沈禾弯下身，意外地笑了一下，又立刻收住。',
  '画面从显影盘移向陈叔，他用竹夹移开上层的相纸，说话像是怕惊动什么。',
  '俯拍湿润的黑白相片。校服女孩背着旧吉他，停在站牌边，公交车玻璃只留下模糊反光。相纸外的手没有动。',
- '沈禾把相纸夹到晾片绳上，捏着夹子的手停住。她看着照片里的吉他，缓慢开口。',
- '平视中近景，沈禾微微偏开脸，语气带一点苦笑。“没出息”后停一拍，用说家常话的音量说完。',
+ '沈禾说话时把相纸夹到晾片绳上。说到“比赛”时，切到照片里的吉他，夹子的轻响贴住尾音。',
+ '平视中近景，沈禾微微偏开脸，语气带一点苦笑。“没出息”短促咬实，后半句连着说，音量落下来。',
  '陈叔靠近晾片绳，指尖悬在照片右侧，没有碰到相纸。视线始终停在车窗反光处。',
- '从沈禾身后缓缓推近相片，掠过吉他，焦点落在车窗倒影中被老式相机遮住半张脸的男人身上。',
- '沈禾握相纸的手指松了一点。眼睛没有离开那张照片，几乎自言自语，不落泪，末尾留两秒安静。',
+ '从沈禾肩后切入相片近景，掠过吉他，焦点落在车窗倒影中被老式相机遮住半张脸的男人身上。',
+ '沈禾握相纸的手指松了一点。眼睛没有离开那张照片，“原来”轻，接着压实“一直”，末字收住，不落泪。',
  '陈叔拉开旧相机包的内袋，把话说到一半才抬起头看沈禾，拉链声在停顿里响过。',
  '微距跟随陈叔的手，一只折过角的旧信封从棕色夹层滑出。指尖掠过封口，停在柜台边缘。',
  '沈禾接过信封，视线在信封右上角停住。前半句很轻，抬眼后才问出后半句，切在陈叔回答之前。'
@@ -739,13 +813,13 @@ function directExample(){
   const where=n>=6&&n<=15?'红色安全灯下的照相馆暗房':'入夜的老照相馆，暖色台灯照着旧木柜台';
   const speech=r.dialogue?'仅'+r.speaker+'开口，口语化自然停连，原句“'+r.dialogue+'”':'无人开口，保留现场声。';
   r.prompt='竖屏 9:16，10 秒，写实短剧。'+where+'。沈禾穿米色衬衣，低马尾。陈叔穿深灰工装，鬓角灰白。'+
-   exampleDirections[n]+speech+'不加字幕、水印或配乐。';
+   exampleDirections[n]+speech+'不加字幕、水印或配乐。\n\n'+r.paceText;
   r.description=(i<6?templates[template]:'原剧情')+' · '+where+'。'
  })
 }
 const videos=[],docs=[];
 let page=0, selected=0, rows=[], dirty=false, edited=false, busy=false;
-let timer, onAccept, title='', template='', trigger=0;
+let timer, onAccept, title='', template='', trigger=0,globalPace='fast';
 const sample=()=>docs.length===1&&docs[0].example&&!videos.length;
 const error=msg=>{ $('error').textContent=msg;$('error').hidden=!msg;if(msg)$('error').focus() };
 const toast=msg=>{clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2400)};
@@ -772,7 +846,7 @@ function pause(){
 function reset(){
  pause();for(const video of videos)URL.revokeObjectURL(video.url);
  videos.length=docs.length=0;rows=[];dirty=false;edited=false;selected=0;
- $('assets').reset();$('typed').value='';$('prompt').value='';$('line').textContent='';
+ $('assets').reset();globalPace='fast';$('paceHint').textContent='';$('typed').value='';$('prompt').value='';$('line').textContent='';
  $('reviewForm').reset();$('lastNote').textContent='';$('rejectTitle').textContent='打回修改';
  $('list').replaceChildren();$('items').replaceChildren();
  error('');renderFiles();show(0)
@@ -874,10 +948,13 @@ function go(to){
  if(dirty||!rows.length){
   template=$('assets').elements.scheme.value;
   title=(docs[0]?.title||videos[0]?.name.replace(/\.[^.]+$/,'')||'新建引流片').trim().slice(0,44)||'新建引流片';
-  rows=JuchaoPlan.build({videos,lines:docs.flatMap(x=>x.lines),template});
+  globalPace=$('globalPace').value;
+  const draft=JuchaoPlan.build({videos,lines:docs.flatMap(x=>x.lines),template,pace:globalPace});
+  const long=draft.findIndex(r=>r.prompt.length>7000);
+  if(long>=0)return error('第 '+(long+1)+' 段原文过长，请在剧本中按句分行后重新导入。');
+  rows=draft;
   if(sample())directExample();
   rows.forEach(r=>{
-   if(r.prompt.length>7000)r.prompt=r.prompt.slice(0,6980)+'…（原文过长，请精简）';
    r.review={status:'pending',version:1,note:''}
   });
   selected=0;dirty=false;edited=false;
@@ -896,7 +973,7 @@ function markButton(b,row,i){
  const {status}=row.review;
  b.dataset.status=status;
  b.querySelector('small').textContent=status==='pending'?clock(i*10):states[status];
- b.title=row.title+' · '+states[status];
+ b.title=row.title+' · '+states[status]+' · '+$('shotPace').querySelector('option[value="'+row.pace+'"]').textContent;
  b.setAttribute('aria-label','第 '+(i+1)+' 段，'+b.title);
 }
 function rowButton(row,i){
@@ -949,7 +1026,8 @@ $('useTime').onclick=()=>{
 };
 $('prev').onclick=()=>select(selected-1);$('next').onclick=()=>select(selected+1);
 function snapshot(r){
- return {prompt:r.prompt,time:r.time,description:r.description}
+ const {prompt,time,description,pace,paceText,paceSummary,overload,revision}=r;
+ return {prompt,time,description,pace,paceText,paceSummary,overload,revision}
 }
 function beginEdit(r){
  if(r.review.status==='approved'){
@@ -957,10 +1035,34 @@ function beginEdit(r){
  }else if(!r.previous)r.previous=snapshot(r);
 }
 function differs(r){
- return r.previous&&(r.prompt.trim()!==r.previous.prompt.trim()||r.time!==r.previous.time)
+ return r.previous&&(r.prompt.trim()!==r.previous.prompt.trim()||r.time!==r.previous.time||r.pace!==r.previous.pace)
 }
+function changePace(all,key){
+ const select=all?$('globalPace'):$('shotPace');
+ const targets=(all?rows:[rows[selected]]).filter(r=>r.pace!==key);
+ if(all&&(!rows.length||dirty))return;
+ select.value=all?globalPace:rows[selected].pace;
+ const updates=targets.map(r=>JuchaoPlan.retime(r,key));
+ if(updates.some(x=>x.prompt.length>7000))return toast('有提示词超过 7000 字，请先精简再切换节奏。');
+ function apply(){
+  targets.forEach((r,i)=>{beginEdit(r);Object.assign(r,updates[i])});
+  if(all){globalPace=key;select.value=key}
+  else{$('prompt').value=rows[selected].prompt;reviewUI()}
+  edited=true;
+  toast(all?'已更新全片节奏。':'仅更新当前段的节奏。')
+ }
+ const manual=targets.some(r=>!r.prompt.includes(r.paceText));
+ if(manual||all&&edited){
+  const detail=manual?'已修改的节奏文字会保留，并在末尾追加新节奏要求，请核对冲突。':'只替换各段节奏建议，保留其他手动编辑。';
+  ask(all?'统一调整全片节奏？':'调整本段节奏？',detail+'已通过的变更段需重新审核。','调整节奏',apply)
+ }else apply()
+}
+$('globalPace').onchange=e=>changePace(true,e.target.value);
+$('shotPace').onchange=e=>changePace(false,e.target.value);
 function reviewUI(){
  const r=rows[selected],{status,version,note}=r.review,rejected=status==='rejected',changed=!!differs(r);
+ $('shotPace').value=r.pace;$('paceHint').textContent=r.paceSummary;
+ $('paceHint').classList.toggle('warn',r.overload);
  $('reviewState').textContent='第 '+version+' 版 · '+(rejected&&changed?'待重新送审':states[status]);
  $('reviewState').dataset.status=status;
  $('promptSize').textContent=r.prompt.length+' / 7000 字 · 本页可编辑';
@@ -1004,7 +1106,8 @@ $('rewrite').onclick=()=>{
  const r=rows[selected],value=JuchaoPlan.revise(r,r.review.note);
  if(value.length>7000)return toast('提示词已接近上限，请先精简后再改写。');
  if(value===r.prompt)return toast('已应用本次意见，可以继续编辑或重新送审。');
- $('prompt').value=value;setPrompt(value);$('prompt').focus();$('prompt').scrollTop=$('prompt').scrollHeight;
+ $('prompt').value=value;setPrompt(value);r.revision=value.slice(value.lastIndexOf('\n\n【本段修订】'));
+ $('prompt').focus();$('prompt').scrollTop=$('prompt').scrollHeight;
  toast('已用本地模板改写本段，请核对后重新送审。')
 };
 $('resubmit').onclick=()=>{
@@ -1014,7 +1117,7 @@ $('resubmit').onclick=()=>{
 };
 $('restorePrompt').onclick=()=>{
  const r=rows[selected];if(!differs(r))return;
- ask('恢复上一版？','只恢复本段上次保留的提示词和参考时间。当前修改将被替换，需要重新审核。','恢复上一版',()=>{
+ ask('恢复上一版？','只恢复本段上次保留的提示词、节奏和参考时间。当前修改将被替换，需要重新审核。','恢复上一版',()=>{
   Object.assign(r,r.previous);edited=true;
   if(r.review.status!=='rejected'){r.review.version++;r.review.status='pending'}
   select(selected);$('prompt').focus()
@@ -1033,10 +1136,10 @@ function renderSheet(){
 }
 function download(ext){
  const items=rows.map((r,i)=>({
-  code:'S'+pad(i+1),seconds:10,name:r.title,refs:[],prompt:r.prompt.trim(),review:r.review,
+  code:'S'+pad(i+1),seconds:10,name:r.title,refs:[],prompt:r.prompt.trim(),review:r.review,pace:r.pace,
   ...(videos.length?{source:{episode:r.videoIndex+1,time:r.time}}:{})
  }));
- const data=ext==='json'?JSON.stringify({title,template:templates[template],items},null,2):
+ const data=ext==='json'?JSON.stringify({title,template:templates[template],pace:globalPace,items},null,2):
   '\uFEFF'+items.map(r=>r.prompt.replace(/\s*\r?\n\s*/g,' ')).join('\r\n');
  const a=node('a');a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'-H3.'+ext;
  a.href=URL.createObjectURL(new Blob([data],{type:ext==='json'?'application/json':'text/plain;charset=utf-8'}));
