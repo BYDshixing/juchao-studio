@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Vd8hin4/1/CuKMGuNOr73nb+hbndE/LKWS6E5ncSVQ='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b1c1f">
+<meta name="description" content="剧潮短剧创作台，导入原片和剧本，选择开场，编排三分钟竖屏宣传片分镜。">
+<title>剧潮 · 短剧创作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6939'/%3E%3Cpath d='M7 8h5l12 8-12 8H7l12-8zM7 13l5 3-5 3z' fill='white'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#1c1d20;--muted:#676b72;--line:#e4e4e2;--hot:#ed511e;--rust:#bb3711;--cream:#fff6f0;--bg:#f6f6f4;font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);accent-color:var(--hot)}
+body,h1,h2,h3,p,ul,fieldset{margin:0;padding:0}
+html{scroll-padding-top:16px}
+button,textarea,input{font:inherit;color:inherit}
+button,.flex,.row,.head,.spec,.pair,.brand,nav{display:flex;align-items:center}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:9px;gap:8px;justify-content:center;font-size:14px;white-space:nowrap;transition:background .18s,color .18s,border .18s}
+button:hover{color:var(--rust)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.drop:focus-within,.choice input:focus-visible+.design{outline:3px solid #377bbd;outline-offset:3px}
+h1:focus,#error:focus{outline:none}
+[hidden]{display:none!important}
+.sr,.sprites{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.wrap{max-width:1120px;width:calc(100% - 96px);margin:auto}
+header{background:#1b1c1f;color:white}
+.head{height:68px;gap:20px}
+.brand{gap:10px;font-size:22px;font-weight:800;letter-spacing:.02em}
+.product{padding-left:20px;border-left:1px solid #4a4a4f;font-size:15px;color:#e2e3e6;line-height:20px}
+.push{margin-left:auto}
+.head button{color:#eee;min-height:37px;padding:0 4px}
+.head button:hover{color:#ffab8c}
+.head #demoBtn,.head #clearBtn{background:#292a2e;border:1px solid #4d4e52;padding:0 15px}
+#demoBtn .i{color:#ff8b5e}
+.head #clearBtn:hover,.head #demoBtn:hover{background:#35363a;border-color:#787878}
+.top,.row,.spec,.pair,.flex{gap:8px}
+.top,.row{display:flex;align-items:center;justify-content:space-between}
+.top{margin:clamp(25px,4.5vh,50px) 0 24px;gap:16px}
+h1{font-size:30px;letter-spacing:.01em;line-height:1.3;font-weight:750}
+h2,legend{font-size:19px;line-height:1.45;font-weight:700;padding:0}
+nav{gap:15px}
+nav button{padding:0;gap:8px;color:var(--muted)}
+nav button[aria-current]{color:var(--ink);font-weight:700}
+nav button span{display:grid;place-items:center;background:#e6e6e4;color:#565960;width:23px;height:23px;font-size:13px;border-radius:50%;font-family:Arial,sans-serif}
+nav button[aria-current] span{background:var(--hot);color:white}
+nav button.done span{background:#ffe1d4;color:var(--rust)}
+nav i{height:1px;background:#d4d4d2;width:clamp(22px,3.7vw,58px)}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px #1a191606;overflow:hidden}
+#assets,.sheet{padding:clamp(22px,3.5vh,36px) 36px 0}
+.sub,.helper,.drop span,small,.spec,#notes,.how{font-size:13px;color:var(--muted)}
+.sub.flex .i{width:15px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0 3px}
+.drops>div,fieldset,.grid>*,.files li,.choice,.design>span,.detail,.workName{min-width:0}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(186px,24vh,232px);padding:14px;background:#fcfcfb;cursor:pointer;border:1.4px dashed #c9c9c6;border-radius:13px;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{border-color:#fa7340;background:#fffbf7}
+.asset{width:68px;height:58px;transition:transform .2s}
+.drop:hover .asset{transform:translateY(-3px)}
+.drop b{font-size:16px;margin:10px 0 5px}
+.drop small{font:12px/1.5 Arial;color:#76787d;margin-top:4px;letter-spacing:.02em}
+.helper{min-height:50px}
+.plain{color:var(--rust);font-weight:600;font-size:13px;padding:0 2px}
+.plain .i{width:16px}
+.plain:hover{color:#742106;text-decoration:underline}
+.files{list-style:none}
+.files li{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.files li>b{font-size:13px;text-overflow:ellipsis;overflow:hidden;flex:1;white-space:nowrap;font-weight:500}
+.files li button,.pair button,.close{padding:4px;color:#54565b;min-width:33px;min-height:34px}
+.files li button:hover,.pair button:hover,.close:hover{background:var(--bg);color:var(--ink)}
+fieldset{border:none;margin:13px 0 29px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.choice{position:relative;cursor:pointer}
+.design{display:flex;align-items:center;gap:15px;padding:12px 15px 12px 12px;border:1px solid #dededb;border-radius:12px;height:100%;transition:background .16s,border .16s}
+.art{width:28%;max-width:88px;flex:none;border-radius:7px;display:block}
+.design strong,.design small{display:block}
+.design strong{font-size:15px}
+.design small{margin-top:3px}
+.design i{margin-left:auto;width:17px;height:17px;border:1px solid #b6b7b8;border-radius:50%;flex:none;display:grid;place-items:center}
+.choice:hover .design{border-color:#ff986e}
+.choice input:checked + .design{background:#fff8f3;border-color:#fd6836;box-shadow:inset 0 0 0 .45px #fd6836}
+.choice input:checked + .design i{background:#f35b27;border-color:#f35b27}
+.choice input:checked + .design i:before{content:"";width:7px;height:3.5px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.bottom,.exports{border-top:1px solid var(--line);padding:20px 0}
+.spec{font-size:14px;gap:10px}
+.spec span{height:12px;width:1px;background:#d6d7da;margin:0 5px}
+.primary,.secondary{padding:0 21px;min-height:46px;font-weight:600}
+.primary{background:#e84a15;color:white;gap:13px}
+.primary:hover{background:#c43d10;color:white}
+.secondary{border:1px solid #d9dadb;background:#fff}
+.secondary:hover{border-color:#a6a7a9;color:var(--ink);background:#fdfdfd}
+#arrange{min-width:164px;font-size:15px}
+footer{display:flex;color:#74777a;font-size:12px;gap:15px;justify-content:space-between;margin:19px 2px 28px}
+dialog{border:0;padding:26px;border-radius:17px;max-width:calc(100% - 28px);width:520px;color:var(--ink);box-shadow:0 8px 70px #15151624}
+dialog::backdrop{background:#10101070}
+dialog p,.how{line-height:1.85;font-size:14px;color:#575d65;margin:10px 0 15px}
+h3,dialog label{font-size:15px;margin-top:19px;display:block}
+textarea{display:block;width:100%;resize:vertical;padding:13px;border:1px solid #cdcecf;border-radius:9px;min-height:110px;margin:10px 0 0;line-height:1.85}
+#pasteBox .primary{margin:16px 0 0 auto}
+#error,#pasteError{color:#a1280c}
+#error{font-size:14px;padding:12px 18px;background:#fff0e7;border-radius:9px;margin-bottom:16px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;background:#242528;color:#fff;border-radius:12px;max-width:90%;width:max-content}
+.project{margin:-3px 0 15px}
+.workName, #line,#notes,.sub,.files li{overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:32% 1fr}
+aside{border-right:1px solid var(--line);background:#fcfcfb}
+aside>.row{margin:24px 20px 15px}
+#list{overflow:auto;height:clamp(420px,57vh,650px);padding:0 12px 14px;scrollbar-width:thin}
+#list h3{color:#726c68;margin:14px 10px 6px;font-size:13px;font-weight:500}
+#list button,#items button{justify-content:start;font-size:14px;gap:13px;text-align:left;padding:10px 12px;width:100%;min-height:52px}
+#list button b,#items button b{font:600 13px/1.5 Arial;color:#7a7b7e}
+#list button span,#items button span{overflow:hidden;text-overflow:ellipsis}
+#list button:hover,#items button:hover{background:#f4f3f0;color:var(--ink)}
+#list button[aria-current],#list button[aria-current] b{background:#ffebe1;color:#ad350c;font-weight:600}
+#list button small,#items button small{margin-left:auto;font-variant-numeric:tabular-nums}
+.detail{padding:22px 30px 20px}
+.back{transform:rotate(180deg)}
+.pair button{border:1px solid var(--line)}
+#original{margin:20px 0 12px;padding:14px 16px;background:#f8f7f4;border-radius:10px}
+#line{font-size:17px;margin:7px 0 2px;max-height:150px;overflow:auto}
+#notes{margin:0 0 20px}
+.detail label{font-weight:600}
+#player{display:block;background:#151515;width:100%;max-height:275px;border-radius:10px;margin-top:12px}
+.after{margin-top:18px}
+.sheet>p{color:var(--muted);margin:12px 0 20px;font-size:14px}
+.rail{display:flex;gap:4px;margin-bottom:13px}
+.rail span{width:33.33%;padding:9px 12px;color:#993508;background:#ffe7d8;border-radius:6px 0 0 6px;font-size:13px;font-weight:600}
+.rail span+span{width:66.66%;background:#eee;color:#494d51;border-radius:0 6px 6px 0}
+#items{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+#items button{min-width:0;border-bottom:1px solid var(--line);border-radius:0}
+.exports{justify-content:end;gap:12px}
+#revise{margin-right:auto}
+@media(prefers-reduced-motion:no-preference){
+ .page:not([hidden]),dialog[open]{animation:rise .25s ease both}
+ @keyframes rise{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:1060px){
+ .wrap{width:calc(100% - 56px)}
+ #assets,.sheet{padding:24px 24px 0}
+ .design{gap:10px;padding:10px}.design small{font-size:12px}
+ .choices{gap:10px}
+}
+@media(max-width:880px){
+ .wrap{width:calc(100% - 36px)}
+ .art{width:65px}
+ .design{flex-wrap:wrap;position:relative}
+ .design>span{width:100%}
+ .design i{position:absolute;right:13px;top:15px}
+ .grid{grid-template-columns:36% 1fr}.detail{padding:18px}
+}
+@media(max-width:700px){
+ .head{height:58px;gap:12px}.brand{font-size:19px;gap:7px}.brand svg{width:26px;height:26px}
+ .head button{font-size:13px;gap:5px;padding:0}.head #demoBtn,.head #clearBtn{padding:0 9px}
+ .product{display:none}.top{align-items:start;flex-direction:column;gap:8px;margin:25px 0 14px}
+ h1{font-size:25px}h2,legend{font-size:17px}
+ nav{width:100%;justify-content:space-between;gap:9px}
+ nav i{flex:1;width:auto}nav button{font-size:13px;gap:5px}nav button span{width:19px;height:19px;font-size:12px}
+ .drops{grid-template-columns:1fr;gap:11px;margin-top:14px}
+ #assets,.sheet{padding:18px 16px 0}.sub,.helper{font-size:12px}
+ .drop{min-height:110px;padding:16px 10px;display:grid;grid-template-columns:60px 1fr;column-gap:12px;row-gap:2px;align-content:center}
+ .asset{grid-row:1/4;width:55px;justify-self:center}
+ .drop b{margin:0;font-size:15px}.drop span,.drop small{font-size:12px;margin-top:0}
+ .helper{line-height:1.5;margin:4px 0 10px;gap:12px}
+ .choices{grid-template-columns:1fr;margin-top:12px}
+ .design{flex-wrap:nowrap;gap:14px;padding:9px 13px 9px 10px}.design i{position:static}.design>span{width:auto}.art{width:68px}
+ .design small{margin-top:0}fieldset{margin:8px 0 18px}
+ .bottom{flex-direction:column;gap:14px;padding:16px 0 18px}
+ #arrange{width:100%}.spec{font-size:13px}
+ footer{flex-direction:column;gap:4px;font-size:12px;text-align:center}
+ .grid{display:block}aside{border-right:0;border-bottom:1px solid var(--line)}aside>.row{display:none}
+ #list{height:auto;display:flex;padding:10px;gap:6px}#list h3{display:none}
+ #list button{width:auto;gap:0;min-width:42px;justify-content:center;min-height:41px;padding:5px}#list button span,#list button small{display:none}
+ textarea{font-size:16px}.detail{padding:14px}#which{font-size:15px}.pair{gap:4px}
+ #original{margin-top:12px}#line{font-size:16px}
+ .project,.sheet>.row:first-child{align-items:start;flex-direction:column;gap:4px}
+ #items{display:block}.rail span{font-size:11px;padding:6px 5px;text-align:center}
+ .exports{flex-wrap:wrap;gap:8px}.exports button{padding:0 11px;gap:4px}
+ .exports .primary{flex:1 0 100%}
+ .head button,.plain,.pair button,.files li button{min-height:40px}
+}
+@media(max-width:375px){.wrap{width:calc(100% - 24px)}.head{gap:9px}#guideBtn .i{display:none}.drop{grid-template-columns:48px 1fr;column-gap:7px}.asset{width:43px}.drop span,.drop small{font-size:11px}.sub.flex{gap:3px}.spec{gap:6px}nav{gap:4px}nav button{font-size:12px}.detail .row{flex-wrap:wrap}.sheet>p{font-size:13px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" height="0" width="0" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="nextI" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="xI" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="lockI" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="timeI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="playI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke-width="1.2" d="M10 8.3v7.4l6-3.7z"/></symbol>
+<symbol id="dlI" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="penI" viewBox="0 0 24 24"><path d="M4 20l5-1 12-12-4-4L5 15zm10-14 4 4"/></symbol>
+<symbol id="helpI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3 3 0 1 1 5.5 1.5C13.4 12 12 12 12 14m0 2.7v.1"/></symbol>
+<symbol id="resetI" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+</defs></svg>
+<header><div class="wrap head">
+ <div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff6939"/><path d="M7 8h5l12 8-12 8H7l12-8zM7 13l5 3-5 3z" fill="white"/></svg>剧潮</div>
+ <span class="product">短剧创作台</span>
+ <div class="push"></div>
+ <button id="guideBtn"><svg class="i"><use href="#helpI"/></svg>使用指南</button>
+ <button id="clearBtn" hidden><svg class="i"><use href="#resetI"/></svg>重新开始</button>
+ <button id="demoBtn"><svg class="i"><use href="#playI"/></svg>体验示例</button>
+</div></header>
+<main class="wrap">
+ <div class="top">
+ <h1 id="pageTitle" tabindex="-1">新建引流片</h1>
+ <nav aria-label="制作流程"><button data-page="0" aria-current="step"><span>1</span>导入素材</button><i></i><button data-page="1"><span>2</span>编排分镜</button><i></i><button data-page="2"><span>3</span>H3 制作单</button></nav>
+ </div>
+ <noscript>请使用启用了 JavaScript 的浏览器打开工作台。</noscript>
+ <div id="error" role="alert" tabindex="-1" hidden></div>
+ <section id="importPage" class="page">
+ <form class="panel" id="assets" action="#" method="post" aria-labelledby="materialTitle">
+  <div class="row">
+    <h2 id="materialTitle">原片与剧本</h2>
+    <span class="sub flex"><svg class="i"><use href="#lockI"/></svg>素材仅在本机读取</span>
+  </div>
+  <div class="drops">
+    <div>
+     <label class="drop" id="videoTarget">
+      <input class="sr" type="file" id="videos" name="videos" accept=".mp4,.mov,.webm,.m4v,.mkv" multiple>
+      <svg class="asset" viewBox="0 0 76 62" aria-hidden="true">
+       <rect x="12" y="8" width="48" height="38" rx="7" transform="rotate(-12 36 27)" fill="#f9b197"/>
+       <rect x="18" y="13" width="48" height="38" rx="7" fill="#fff0e7" stroke="white" stroke-width="3"/>
+       <rect x="13" y="20" width="50" height="36" rx="6" fill="#fa622f"/>
+       <path d="M34 31q0-2 2-1l11 7q2 1 0 2l-11 7q-2 1-2-1z" fill="#fff"/>
+       <path d="M18 26v3m0 7v3m0 7v3m40-23v3m0 7v3m0 7v3" stroke="#ffb291" stroke-linecap="round" stroke-width="3"/>
+      </svg>
+      <b id="videoCaption">选择或拖入分集视频</b>
+      <span>最多 5 段，每段不超过 10 分钟</span>
+      <small>MP4 · MOV · MKV · WebM · M4V</small>
+     </label>
+     <ul id="videoList" class="files"></ul>
+    </div>
+    <div>
+     <label class="drop" id="docTarget">
+      <input class="sr" type="file" id="scripts" name="scripts" accept=".docx,.txt,.srt,.vtt" multiple>
+      <svg class="asset" viewBox="0 0 76 62" aria-hidden="true">
+       <rect x="16" y="6" width="39" height="48" rx="6" transform="rotate(-12 35 30)" fill="#eeb9a4"/>
+       <path d="M26 10h21l13 13v28q0 6-6 6H26q-6 0-6-6V16q0-6 6-6z" stroke="#fff" stroke-width="3" fill="#ffefe5"/>
+       <path d="M26 10h21l13 13v28q0 6-6 6H26q-6 0-6-6V16q0-6 6-6z" fill="#ffddcb"/>
+       <path d="M47 10v9q0 4 4 4h9" fill="#fa7541"/>
+       <path d="M29 26h10M29 35h21M29 44h15" stroke="#ef5b21" stroke-linecap="round" stroke-width="3.5"/>
+      </svg>
+      <b id="docCaption">选择或拖入剧本、字幕</b>
+      <span>整本或分集导入，每份不超过 8 MB</span>
+      <small>DOCX · TXT · SRT · VTT</small>
+     </label>
+     <ul id="docList" class="files"></ul>
+    </div>
+  </div>
+  <div class="row helper"><span id="summary" role="status">原片、剧本任选其一，也可以一起导入。</span><button type="button" id="pasteBtn" class="plain"><svg class="i"><use href="#penI"/></svg>粘贴剧本</button></div>
+  <fieldset>
+   <legend>开场模板</legend>
+   <div class="choices">
+    <label class="choice"><input class="sr" type="radio" name="scheme" value="conflict" checked>
+     <span class="design">
+      <svg class="art" viewBox="0 0 94 68" aria-hidden="true">
+       <defs><linearGradient id="ember" x2="1" y2=".5"><stop stop-color="#a4251a"/><stop offset="1" stop-color="#ff8341"/></linearGradient></defs>
+       <rect width="94" height="68" fill="url(#ember)"/>
+       <path fill="#ffd095" d="M50 0h6L43 32l8-3-17 39h-4l12-31-9 4z"/>
+       <path fill="#321e20" d="M0 1q19-4 26 5l5 8-3 2 1 6-1 4 5 8-5 2 1 3-2 1 1 2-2 2q1 7-10 4l-2 6 12 14H0Z"/>
+       <path fill="#291b1c" d="M94 0H82Q62 0 63 18l2 6-7 10 5 2-1 3 3 1-2 2 2 2q-1 6 10 4l1 6-19 14h37Z"/>
+       <path fill="#512626" d="m73 48 12-8-8 12zM24 48l-14-6 6 7z"/>
+      </svg>
+      <span><strong>冲突前置</strong><small>先放最激烈的对峙</small></span><i></i>
+     </span>
+    </label>
+    <label class="choice"><input class="sr" type="radio" name="scheme" value="suspense">
+     <span class="design">
+      <svg class="art" viewBox="0 0 94 68" aria-hidden="true">
+       <defs><linearGradient id="night" y2="1" x2="1"><stop stop-color="#10192a"/><stop offset="1" stop-color="#405d80"/></linearGradient></defs>
+       <rect width="94" height="68" fill="url(#night)"/><path fill="#19283c" d="M0 45h94v23H0z"/>
+       <path d="M36 9h23v36H36z" fill="#fff1cc"/><path d="M36 9l13 5v28l-13 3z" fill="#314967"/>
+       <path d="m36 45-21 23h65L59 45" fill="#ffc886"/><path d="M49 45 39 68H0V55z" fill="#101a2b"/>
+       <path d="M50 45 46 68h18L56 45z" fill="#54413a"/><circle cx="53" cy="27" r="2.6" fill="#1a2030"/><path d="M49 39l1-9 3-1 3 1 2 9h-2v7h-2l-1-7-1 7h-2v-7z" fill="#101a2b"/>
+       <path d="M18 0v45L0 58V0m75 0v45l19 13V0" fill="#101725" opacity=".65"/>
+      </svg>
+      <span><strong>悬念倒叙</strong><small>留下疑问，再讲起因</small></span><i></i>
+     </span>
+    </label>
+    <label class="choice"><input class="sr" type="radio" name="scheme" value="contrast">
+     <span class="design">
+      <svg class="art" viewBox="0 0 94 68" aria-hidden="true">
+       <defs><linearGradient id="day" y2="1" x2="0"><stop stop-color="#ed9052"/><stop offset="1" stop-color="#ffdd95"/></linearGradient></defs>
+       <path fill="url(#day)" d="M0 0h94v68H0z"/><circle cx="59" cy="32" r="19" fill="#ffe5a6"/>
+       <path d="M47 47h11V34h4v10h6V24h8v10h6V18h12v50H47" fill="#be7040"/>
+       <path d="M0 0h47v68H0z" fill="#345e60"/><path d="M0 0h32L0 50M0 62l39-62h8L4 68H0z" fill="#498281"/>
+       <path fill="#132e32" d="M0 68V52h15V36h5v16h8V42h8v11h11v15z"/>
+       <path fill="#172128" d="M23 68q2-13 17-16l2-7q-6-5-5-15c0-16 21-16 20 0q1 10-5 15l2 7q13 3 18 16z"/>
+       <path fill="#69391f" d="M47 68V18q10 0 10 12 1 10-5 15l2 7q13 3 18 16z"/>
+       <path d="M47 0v68" stroke="#fff5df" opacity=".6"/>
+      </svg>
+      <span><strong>反差开场</strong><small>用前后变化制造反差</small></span><i></i>
+     </span>
+    </label>
+   </div>
+  </fieldset>
+  <div class="row bottom">
+   <div class="spec"><svg class="i"><use href="#timeI"/></svg>3 分钟<span></span>18 段 × 10 秒<span></span>9:16 竖屏</div>
+   <button class="primary" type="submit" id="arrange">编排分镜<svg class="i"><use href="#nextI"/></svg></button>
+  </div>
+ </form>
+ </section>
+ <section id="boardPage" class="page" hidden>
+  <div class="row project"><strong class="workName"></strong><span class="sub stageInfo"></span></div>
+  <div class="panel grid">
+   <aside aria-label="分镜清单"><div class="row"><h2>分镜清单</h2><span class="sub">18 段</span></div><div id="list"></div></aside>
+   <div class="detail">
+    <div class="row"><h2 id="which"></h2><div class="pair"><button id="prev" aria-label="上一段"><svg class="i back"><use href="#nextI"/></svg></button><button id="next" aria-label="下一段"><svg class="i"><use href="#nextI"/></svg></button></div></div>
+    <div id="clip" hidden><video id="player" controls playsinline preload="metadata" aria-label="本地原片参考"></video>
+     <div class="row"><span class="sub" id="origin"></span><button class="plain" id="useTime">选用当前时间点</button></div>
+    </div>
+    <div id="original"><div class="sub" id="quoted"></div><p id="line"></p></div>
+    <p id="notes"></p>
+    <label for="prompt">H3 分镜提示词</label><textarea id="prompt" rows="5" name="prompt" maxlength="7000"></textarea>
+    <div class="row"><span class="sub" id="promptSize"></span><button id="copy" class="plain">复制本段提示词</button></div>
+   </div>
+  </div>
+  <div class="row after"><button id="returnBtn" class="secondary">返回素材</button><button id="reviewBtn" class="primary">查看制作单<svg class="i"><use href="#nextI"/></svg></button></div>
+ </section>
+ <section id="readyPage" class="page" hidden>
+  <div class="panel sheet">
+   <div class="row"><h2 class="workName"></h2><span class="sub stageInfo"></span></div>
+   <p>共 18 段 · 3 分钟 · 9:16 竖屏 · MiniMax H3 标准版</p>
+   <div class="rail"><span>00:00 – 01:00　开场</span><span>01:00 – 03:00　原剧情</span></div>
+   <div id="items"></div>
+   <p class="how">导出 JSON 后，在本机 H3 制作台选择「手动写提示词」，导入文件并建立分镜。制作单仅包含文字与参考时间，不含原片。正式生成在制作台内提交。</p>
+   <div class="row exports"><button id="revise" class="secondary">修改分镜</button><button id="txt" class="secondary">下载 TXT</button><button id="json" class="primary"><svg class="i"><use href="#dlI"/></svg>导出制作单</button></div>
+  </div>
+ </section>
+ <footer>剧潮 · 网页审阅版<span>浏览器按模板编排，不调用云端模型。刷新后清空本次内容。</span></footer>
+</main>
+<dialog id="help" aria-labelledby="howTitle">
+ <div class="row"><h2 id="howTitle">使用指南</h2><button class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
+ <h3>导入素材</h3><p>按剧情顺序添加最多 5 集原片，或直接导入剧本和字幕。视频合计不超过 1 GB，浏览器支持的编码可以直接播放。没有素材时，点「体验示例」查看原创短剧的完整分镜。</p>
+ <h3>核对分镜</h3><p>前 6 段用开场模板调整叙事顺序，后 12 段按原剧情向前推进。网页根据文字和时间码编排草稿，未识别语音和画面内容。只有视频时按时长分配参考点，请逐段核对、补充动作与对白。</p>
+ <h3>交给制作台</h3><p>提示词可以修改、复制或导出。TXT 适合审阅，JSON 可导入本机 H3 制作台的手动项目。网页不会调用付费接口，也不会保存历史。离开页面前请先导出。</p>
+</dialog>
+<dialog id="pasteBox" aria-labelledby="pasteTitle"><form id="typeForm" action="#" method="post">
+ <div class="row"><h2 id="pasteTitle">粘贴剧本</h2><button type="button" class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
+ <label for="typed">剧本内容</label><textarea id="typed" name="typed" required rows="9" maxlength="100000" placeholder="建议每句对白单独一行，保留说话人和台词。"></textarea>
+ <div id="pasteError" role="alert"></div><button type="submit" class="primary">加入素材</button>
+</form></dialog>
+<dialog id="confirmBox" aria-labelledby="confirmTitle"><h2 id="confirmTitle">重新开始？</h2><p id="confirmText"></p><div class="row"><button class="close secondary">取消</button><button id="ok" class="primary">确定</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>(() => {
+  'use strict';
+  const LIMIT = 8 * 1024 * 1024;
+  const fail = message => { throw new Error(message) };
+  const badDoc = () => fail('无法读取 Word 文档，请重新另存为 DOCX 或 TXT。');
+  const clean = s => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B\uFEFF]/g, '').trim();
+  function decode(bytes, xml = false) {
+    const enc = bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le' :
+      bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';
+    try { return new TextDecoder(enc, {fatal:true}).decode(bytes) }
+    catch {
+      if (!xml) try { return new TextDecoder('gb18030', {fatal:true}).decode(bytes) } catch {}
+      fail('文字编码无法识别，请另存为 UTF-8 文本。');
+    }
+  }
+  const entities = { amp:'&', gt:'>', lt:'<', quot:'"', apos:"'", nbsp:' ' };
+  const unescapeText = s => s.replace(/&(amp|gt|lt|quot|apos|nbsp|#x[\da-fA-F]{1,6}|#\d{1,7});/g, (_, key) => {
+    if (key[0] !== '#') return entities[key];
+    const n = key[1] === 'x' ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+    return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '';
+  });
+
+  // 只读正文中的文字、分段与换行。忽略嵌入对象和关系文件，不解释 DTD、实体或处理指令。
+  function wordText(xml) {
+    if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) badDoc();
+    const out = [], stack = [];
+    let pos = 0, count = 0, deleted = 0, body = false;
+    while (pos < xml.length) {
+      const open = xml.indexOf('<', pos);
+      if (open < 0) break;
+      if (body && !deleted && stack[stack.length - 1] === 't') out.push(unescapeText(xml.slice(pos, open)));
+      const endMark = xml.startsWith('<!--', open) ? '-->' : xml.startsWith('<?', open) ? '?>' : '>';
+      const end = xml.indexOf(endMark, open + 1);
+      if (end < 0 || ++count > 180000) badDoc();
+      pos = end + endMark.length;
+      if (endMark !== '>') continue;
+      const tag = xml.slice(open + 1, end);
+      const match = /^(\/?)(?:[\w.-]+:)?([\w.-]+)(?=[\s/]|$)/.exec(tag);
+      if (!match) badDoc();
+      const [, close, name] = match;
+      if (close) {
+        if (stack.pop() !== name) badDoc();
+        if (name === 'del') deleted--;
+        if (name === 'body') body = false;
+        if (name === 'p' && body && !deleted) out.push('\n');
+      } else {
+        if (body && !deleted && /^(br|cr|tab)$/.test(name)) out.push(name === 'tab' ? '\t' : '\n');
+        if (!tag.endsWith('/')) {
+          if (stack.push(name) > 128) badDoc();
+          if (name === 'body') body = true;
+          if (name === 'del') deleted++;
+        }
+      }
+    }
+    if (stack.length || !out.length) badDoc();
+    return out.join('');
+  }
+
+  // 仅读取 ZIP 中的 word/document.xml，并在流式解压期间检查实际输出长度。
+  async function docx(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const u16 = i => view.getUint16(i, true), u32 = i => view.getUint32(i, true);
+    let e = bytes.length - 22;
+    const min = Math.max(0, e - 65535);
+    while (e >= min && (u32(e) !== 0x06054b50 || e + 22 + u16(e + 20) !== bytes.length)) e--;
+    if (e < min || u32(e + 4) !== 0 || u16(e + 10) > 4096) badDoc();
+    let p = u32(e + 16);
+    for (let n = u16(e + 10); n > 0; n--) {
+      if (p + 46 > e || u32(p) !== 0x02014b50) badDoc();
+      const nl = u16(p + 28), next = p + 46 + nl + u16(p + 30) + u16(p + 32);
+      if (next > e) badDoc();
+      if (nl === 17 && decode(bytes.subarray(p + 46, p + 46 + nl), true) === 'word/document.xml') {
+        const mode = u16(p + 10), packed = u32(p + 20), size = u32(p + 24), off = u32(p + 42);
+        if (u16(p + 8) & 1) fail('请使用未加密的 DOCX 剧本。');
+        if (!size || size > LIMIT) fail('Word 正文过大，请分集导入或另存为 TXT。');
+        if (off + 30 > p || u32(off) !== 0x04034b50 || u16(off + 8) !== mode) badDoc();
+        const start = off + 30 + u16(off + 26) + u16(off + 28);
+        if (start + packed > p) badDoc();
+        const data = bytes.subarray(start, start + packed);
+        if (mode === 0 && size === packed) return wordText(decode(data, true));
+        if (mode !== 8) badDoc();
+        let inflator;
+        try { inflator = new DecompressionStream('deflate-raw') }
+        catch { fail('浏览器无法解压 DOCX，请更新浏览器或改用 TXT。') }
+        const stream = new Blob([data]).stream().pipeThrough(inflator).getReader();
+        const result = new Uint8Array(size);
+        let written = 0;
+        try {
+          for (;;) {
+            const {done, value} = await stream.read();
+            if (done) break;
+            if (written + value.length > size) { await stream.cancel(); badDoc() }
+            result.set(value, written);
+            written += value.length;
+          }
+        } catch { badDoc() }
+        if (written !== size) badDoc();
+        return wordText(decode(result, true));
+      }
+      p = next;
+    }
+    badDoc();
+  }
+
+  const clock = /^(?:(\d{1,3}):)?([0-5]?\d):([0-5]\d)(?:[.,](\d{1,3}))?\s*-->\s*\d/;
+  const role = /^[-—]?\s*([\p{L}][\p{L}\d·. _-]{0,15}?)(?:\s*[（(][^()（）]{1,22}[)）])?\s*[：:]\s*(.+)$/u;
+  const label = /^(时间|地点|人物|出场人物|场景|场次|剧名|片名|镜头|画面|动作|转场|音效|音乐|字幕|特写|内景|外景|道具|剧情|备注|简介|标题|第[零一二三四五六七八九十百\d]+[集场幕])$/;
+  function parse(input, name = '') {
+    if (typeof input !== 'string' || input.length > LIMIT) fail('剧本过大，请分集导入。');
+    const raw = clean(input.replace(/\r\n?/g, '\n'));
+    if (raw.length > 600000 || (raw.match(/\n/g) || []).length > 40000) fail('剧本过长，请分集导入。');
+    const title = String(name).split(/[\\/]/).pop().replace(/\.(txt|srt|vtt|docx)$/i, '').trim().slice(0, 120) || '未命名剧本';
+    const rows = raw.split('\n');
+    const timed = /\.(srt|vtt)$/i.test(name) || /^WEBVTT\b/i.test(raw) || rows.slice(0, 8).some(row => clock.test(row.trim()));
+    const lines = [];
+    let time = null;
+    for (let i = 0; i < rows.length; i++) {
+      let text = rows[i].trim(), speaker = '';
+      if (!text) { time = null; continue }
+      if (timed) {
+        const m = clock.exec(text);
+        if (m) {
+          time = Number(m[1] || 0)*3600 + Number(m[2])*60 + Number(m[3]) + Number('0.' + (m[4] || '0'));
+          continue;
+        }
+        if (time === null || (/^\d{1,8}$/.test(text) && clock.test((rows[i + 1] || '').trim()))) continue;
+        const voice = /^<v(?:\.[^\s>]*)?\s+([^>]{1,40})>/i.exec(text);
+        if (voice) speaker = clean(unescapeText(voice[1]));
+        text = clean(unescapeText(text.replace(/<[^<>]{1,200}>|\{\\[^{}]{1,80}\}/g, '')));
+      }
+      if (!text) continue;
+      const m = role.exec(text) || /^【([^【】]{1,15})】[：:]?\s*(.+)$/.exec(text);
+      if (!speaker && m && !label.test(m[1].trim())) {
+        speaker = m[1].trim();
+        text = m[2].trim();
+      }
+      if (text) lines.push({text, speaker, time});
+      if (lines.length > 16000) fail('剧本行数过多，请分集导入。');
+    }
+    if (!lines.length) fail(timed ? '没有读到有效字幕，请检查字幕时间格式。' : '没有读到文字，请使用可复制文字的剧本。');
+    return {title, text: lines.map(x => x.speaker ? x.speaker + '：' + x.text : x.text).join('\n'), lines};
+  }
+  async function read(file) {
+    if (!file || !/\.(docx|txt|srt|vtt)$/i.test(file.name)) fail('请选择 DOCX、TXT、SRT 或 VTT 文件。');
+    if (!file.size || file.size > LIMIT) fail('文件为空或超过 8 MB，请重新选择。');
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()) }
+    catch { fail('无法读取文件，请重新选择。') }
+    const contents = /\.docx$/i.test(file.name) ? await docx(bytes) : decode(bytes);
+    return parse(contents, file.name);
+  }
+  window.JuchaoReader = Object.freeze({read, parse});
+})();
+
+(() => {
+  'use strict';
+  // Local editorial suggestions. No image, voice or actor recognition.
+  const patterns = {
+    demand: /凭什么|不许|住手|别动|放开|滚|逼|骗|瞒|离婚|背叛|报警|威胁|休想|对峙|争执|拦住|质问|[!！]/,
+    question: /谁|为什么|怎么|怎么会|哪里|难道|到底|[？?]/,
+    turn: /原来|竟然|突然|居然|没想到|反而|从未|可是|真相|却|愣住|变了|不可能/,
+    detail: /照片|证件|证据|录音|手机|信封|纸条|账本|钥匙|报告|合同|协议|签字|收据|指纹|短信|日记|遗嘱/,
+    move: /推开|回头|转身|跑|追|走进|退后|起身|冲进|拦住|离开|靠近/
+  };
+  const beats = {
+    conflict: ['冲突前置','补足起因','交代关系','跟住动作','收紧节奏','接入正片'],
+    suspense: ['悬念倒叙','回到起点','交代现场','带出线索','留出停顿','接入正片'],
+    contrast: ['反差开场','对照前后','回看起因','还原关系','压住情绪','接入正片']
+  };
+  const story = ['回归原序','跟进人物','交代处境','听清回应','延续动作','展开细节',
+    '聚焦人物','观察反应','顺势推进','放慢一拍','收紧景别','留悬念'];
+  const staging = [
+    '首帧直接进入原片动作，省去片头。','中景交代主体与环境的位置。','平视近景，保持视线方向。',
+    '跟随原有动作，镜头停在动作落点。','减慢推进，留半拍呼吸。','沿原有动作方向接入后段。',
+    '回到原剧情顺序，先用中景交代空间。','镜头跟随主体，不抢动作。','同侧机位，保留环境层次。',
+    '反应留足半拍，不做夸张表情。','顺着主体运动方向轻跟。','取原画面已有细节，浅景深。',
+    '保持平视，缓推至近景。','固定机位，捕捉自然停顿。','中景接动作，保持轴线。',
+    '稳定镜头，给情绪留出余地。','收至近景，保留自然呼吸。','在原文末句或动作落点切断，不补结局。'
+  ];
+  const isTime = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+  const compact = (text, n) => Array.from(text).length <= n ? text : Array.from(text).slice(0, n).join('') + '…';
+  function prepare(lines) {
+    const result = [];
+    for (const line of lines) {
+      const text = String(line?.text ?? '').trim();
+      if (!text || /^(?:第[一二三四五六七八九十百零〇两0-9 ]+[场集话回章]|场景|人物表?|出场人物|地点|剧名|时间|简介|角色表|梗概|场次)(?:$|[\s：:])/.test(text)) continue;
+      const speaker = String(line.speaker ?? '').trim();
+      const spoken = !!speaker || isTime(line.time) || /^[“「『"][\s\S]+[”」』"]$/.test(text);
+      // Use intact original sentences. Never turn stage directions into speech.
+      const parts = text.length <= 34 ? [text] : text.match(/[^。！？!?\n]+[。！？!?]*[”」』"]?/gu) || [text];
+      for (const [index,part] of parts.entries()) {
+        const value = part.trim();
+        if (!value) continue;
+        const flags = {};
+        for (const [key,re] of Object.entries(patterns)) flags[key] = Number(re.test(value));
+        const score = 4 * flags.demand + 2 * flags.question + 3 * flags.turn + 2 * flags.detail + Number(spoken);
+        result.push({ text:value, speaker, spoken, flags, score, stamp:index===0 ? line.time : null });
+        if (result.length >= 30000) return result;
+      }
+    }
+    return result;
+  }
+  // Select at most one passage per chronological interval, never cross the 60 s join.
+  function choose(rows, count) {
+    const n = rows.length;
+    if (n < count) {
+      const sparse = Array(count).fill(null);
+      rows.forEach((row, i) => { sparse[Math.floor(i*count/n)] = row; });
+      return sparse;
+    }
+    return Array.from({length:count}, (_,i) => {
+      const start = Math.floor(i*n/count), end = Math.floor((i+1)*n/count);
+      return rows.slice(start,end).reduce((best, row) => row.score > best.score ? row : best);
+    });
+  }
+  function opening(rows, kind) {
+    if (!rows.length) return Array(6).fill(null);
+    function weight(row, i) {
+      const f = row.flags;
+      if (kind === 'suspense') return 12*f.question + 5*f.detail + 3*f.turn + i/rows.length;
+      if (kind === 'contrast') return 10*f.turn + 3*Number(i>0 && rows[i-1].speaker !== row.speaker) + i/rows.length;
+      return 9*f.demand + 4*f.question + row.score - i/rows.length;
+    }
+    let best = 0;
+    for (let i=1;i<rows.length;i++) if (weight(rows[i],i)>weight(rows[best],best)) best=i;
+    const lead = kind === 'contrast' && best>0 ? [rows[best-1],rows[best]] : [rows[best]];
+    const others = rows.filter(row=>!lead.includes(row));
+    return lead.concat(choose(others,6-lead.length));
+  }
+  function build({videos=[], lines=[], template='conflict'}={}) {
+    const kind = Object.hasOwn(beats, template) ? template : 'conflict';
+    const durations = videos.length ? videos.map(v=>isTime(v?.duration) && v.duration>0 ? v.duration : 0) : [0];
+    const total = durations.reduce((a,b)=>a+b,0);
+    function at(t) {
+      let i=0;
+      while (i+1<durations.length && t>=durations[i]) t-=durations[i++];
+      const time = Math.max(0,Math.min(t,durations[i]-0.05));
+      return {videoIndex:i, time:Math.floor(time*1000)/1000};
+    }
+    const rows = prepare(lines);
+    let last = -1, offset = 0, episode = 0;
+    for (const row of rows) {
+      if (!isTime(row.stamp)) continue;
+      if (row.stamp<last && episode+1<durations.length) offset+=durations[episode++];
+      last = row.stamp;
+      if (offset+row.stamp<total) row.source=at(offset+row.stamp);
+    }
+    // Assign estimated reference frames in source order *before* reordering the hook.
+    rows.forEach((row,i)=>{row.estimated=at(total*(i+0.5)/rows.length);});
+    const cut = rows.length ? Math.max(1,Math.round(rows.length/3)) : 0;
+    const shots = opening(rows.slice(0,cut),kind).concat(choose(rows.slice(cut),12));
+    const noScript = {conflict:[3,0,1,2,4,5],suspense:[5,0,1,2,3,4],contrast:[0,5,1,2,3,4]};
+    return shots.map((row,i)=>{
+      const index = !rows.length && i<6 ? noScript[kind][i] : i;
+      const location = row?.source || row?.estimated || at(total*(index+0.5)/18);
+      const label = i<6 ? beats[kind][i] : story[i-6];
+      const title = row ? compact(row.text,14) : label;
+      const speaker = row?.speaker || '', dialogue = row?.spoken ? row.text : '';
+      const lens = row?.flags.detail ? '用近摄突出原文中的关键物件。' :
+        row?.flags.move ? '沿动作方向短跟，避免跳轴。' : staging[i];
+      const mark = !total ? '待配参考画面' : row?.source ? '按字幕时间定位' : '按时长估位，需核对画面';
+      const description = (row ? label+' · ' : '')+lens+'（'+mark+'）'+
+        (dialogue.length>36 ? '原句较长，送审前请按停顿拆分。' : '');
+      let sound = '只保留现场环境声，不补对白。';
+      if (dialogue) {
+        const off = /旁白|画外|独白|内心|电话里|录音|免提|\b(?:OS|VO)\b/i.test(speaker);
+        sound = (off ? '画外发声（'+speaker+'），画面人物不跟读。' :
+          (speaker ? '仅'+speaker+'开口。' : '按原片核对发言人，仅该角色开口。'))+
+          '按原句自然停连，保留呼吸。“'+dialogue+'”';
+      }
+      const action = row && !dialogue ? '按原文拍摄“'+row.text+'”。' : '';
+      const transition = i===0 ? '开场直接入戏。' : i===6 ? '按原剧情顺接。' : '';
+      const prompt = '竖屏 9:16，10 秒。沿用参考画面的人物、服装、光线与空间关系。'+
+        transition+action+lens+sound+'不加字幕、水印或配乐。';
+      return { title, dialogue, speaker, description, prompt, action: row && !dialogue ? row.text : '', ...location };
+    });
+  }
+  window.JuchaoPlan = Object.freeze({build});
+})();
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const els=sel=>Array.from(document.querySelectorAll(sel));
+const node=(tag,txt='')=>{const el=document.createElement(tag);el.textContent=txt;return el};
+const pad=n=>String(n).padStart(2,'0'), clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
+const templates={conflict:'冲突前置',contrast:'反差开场',suspense:'悬念倒叙'};
+const exampleText=[
+ '沈禾：这间照相馆，今晚就要交钥匙了。',
+ '陈叔：柜台底下还压着一卷底片。',
+ '沈禾：这不是我爸十年前用的相机吗？',
+ '陈叔：别动，那卷底片不能见光！',
+ '沈禾：可我爸明明说过，里面一张照片也没有。',
+ '陈叔：冲出来你就知道，他瞒了你什么。',
+ '沈禾把最后一张相纸缓缓浸入显影液。',
+ '沈禾：怎么是我上学的那条路？',
+ '陈叔：往后看，还有一张。',
+ '照片里，穿校服的女孩站在公交车站，背着一把旧吉他。',
+ '沈禾：这是我去比赛的那天。',
+ '沈禾：他说唱歌没出息，连决赛都不肯来。',
+ '陈叔：你再看看，车窗上有谁？',
+ '沈禾把相纸挪到灯下。车窗里，举着相机的父亲露出半张脸。',
+ '沈禾：原来他一直跟着我。',
+ '陈叔：你上台前，有人把这个交给我。',
+ '陈叔从相机包的夹层里取出一只旧信封。',
+ '沈禾：这封信，为什么写着明天的日期？'
+].join('\n');
+// Original, opt-in walkthrough. Each direction follows its source line when reordered.
+const exampleDirections=[
+ '推门铃响，沈禾低头把卷帘门钥匙从环上取下。中近景，视线落在柜台的纸箱上，最后几个字轻一点。',
+ '从沈禾肩后看陈叔。他抬手指了指褪色的木柜，手指停在第二个抽屉前，声音压低。',
+ '沈禾从相机包里取出一台磨花的黑色胶片机，拇指擦过背带上的补丁。焦点从背带移到她抬起的眼睛。',
+ '开场特写，沈禾的手指刚碰到胶片机后盖的卡扣，陈叔的手突然按住机身。切陈叔半身，他急促地喊出前两个字，确认卡扣没开才说完后半句。',
+ '沈禾收回手，望着扣紧的相机后盖。说到“一张”时才转向陈叔，像在确认一件记错的小事。',
+ '陈叔把黑色暗袋放在台面。镜头随暗袋轻移，他避开沈禾的目光，半句后略停，尾音压低。',
+ '暗房安全灯下，从水面高度拍显影盘，白色相纸的一角带出细碎水纹，底片影像慢慢浮出来。',
+ '镜头贴近显影盘，模糊的公交站牌显现。沈禾弯下身，意外地笑了一下，又立刻收住。',
+ '画面从显影盘移向陈叔，他用竹夹移开上层的相纸，说话像是怕惊动什么。',
+ '俯拍湿润的黑白相片。校服女孩背着旧吉他，停在站牌边，公交车玻璃只留下模糊反光。相纸外的手没有动。',
+ '沈禾把相纸夹到晾片绳上，捏着夹子的手停住。她看着照片里的吉他，缓慢开口。',
+ '平视中近景，沈禾微微偏开脸，语气带一点苦笑。“没出息”后停一拍，用说家常话的音量说完。',
+ '陈叔靠近晾片绳，指尖悬在照片右侧，没有碰到相纸。视线始终停在车窗反光处。',
+ '从沈禾身后缓缓推近相片，掠过吉他，焦点落在车窗倒影中被老式相机遮住半张脸的男人身上。',
+ '沈禾握相纸的手指松了一点。眼睛没有离开那张照片，几乎自言自语，不落泪，末尾留两秒安静。',
+ '陈叔拉开旧相机包的内袋，把话说到一半才抬起头看沈禾，拉链声在停顿里响过。',
+ '微距跟随陈叔的手，一只折过角的旧信封从棕色夹层滑出。指尖掠过封口，停在柜台边缘。',
+ '沈禾接过信封，视线在信封右上角停住。前半句很轻，抬眼后才问出后半句，切在陈叔回答之前。'
+];
+function directExample(){
+ const original=docs[0].lines;
+ rows.forEach((r,i)=>{
+  const n=original.findIndex(x=>x.text===(r.dialogue||r.action));
+  if(n<0)return;
+  const where=n>=6&&n<=15?'红色安全灯下的照相馆暗房':'入夜的老照相馆，暖色台灯照着旧木柜台';
+  const speech=r.dialogue?'仅'+r.speaker+'开口，口语化自然停连，原句“'+r.dialogue+'”':'无人开口，保留现场声。';
+  r.prompt='竖屏 9:16，10 秒，写实短剧。'+where+'。沈禾穿米色衬衣，低马尾。陈叔穿深灰工装，鬓角灰白。'+
+   exampleDirections[n]+speech+'不加字幕、水印或配乐。';
+  r.description=(i<6?templates[template]:'原剧情')+' · '+where+'。'
+ })
+}
+const videos=[],docs=[];
+let page=0, selected=0, rows=[], dirty=false, edited=false, busy=false;
+let timer, onAccept, title='', template='', trigger=0;
+const sample=()=>docs.length===1&&docs[0].example&&!videos.length;
+const error=msg=>{ $('error').textContent=msg;$('error').hidden=!msg;if(msg)$('error').focus() };
+const toast=msg=>{clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2400)};
+function ask(heading,detail,accept,fun){
+ $('confirmTitle').textContent=heading;$('confirmText').textContent=detail;$('ok').textContent=accept;
+ onAccept=fun;$('confirmBox').showModal()
+}
+$('ok').onclick=()=>{$('confirmBox').close();onAccept?.()};
+els('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('guideBtn').onclick=()=>$('help').showModal();
+$('pasteBtn').onclick=()=>{if(busy)return;$('pasteError').textContent='';$('pasteBox').showModal();$('typed').focus()};
+$('typeForm').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  if(docs.length>=5)throw Error('最多添加 5 份剧本或字幕。');
+  const doc=JuchaoReader.parse($('typed').value,'粘贴剧本');
+  docs.push({...doc,name:doc.title});$('typed').value='';$('pasteBox').close();changed()
+ }catch(err){$('pasteError').textContent=err.message}
+};
+function pause(){
+ const player=$('player');player.pause();
+ if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+}
+function reset(){
+ pause();for(const video of videos)URL.revokeObjectURL(video.url);
+ videos.length=docs.length=0;rows=[];dirty=false;edited=false;selected=0;
+ $('assets').reset();$('typed').value='';$('prompt').value='';$('line').textContent='';
+ $('list').replaceChildren();$('items').replaceChildren();
+ error('');renderFiles();show(0)
+}
+$('clearBtn').onclick=()=>{if(!busy)ask('重新开始？','本页尚未导出的分镜和修改会清空。原文件不受影响。','重新开始',reset)};
+$('demoBtn').onclick=()=>{
+ if(busy)return;
+ const d=JuchaoReader.parse(exampleText,'最后一卷底片');
+ docs.push({...d,name:'最后一卷底片 · 原创示例',example:true});changed();go(1)
+};
+function changed(){dirty=true;error('');renderFiles()}
+function renderFiles(){
+ for(const [group,source] of [['videoList',videos],['docList',docs]]){
+  const list=$(group);list.replaceChildren();
+  source.forEach((item,i)=>{
+   const li=node('li'),name=node('b',(i+1)+'. '+item.name);name.title=item.name;
+   li.append(name,node('small',item.lines?item.lines.length+' 行':clock(item.duration)));
+   const action=(txt,title,run)=>{
+    const b=node('button',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title+' '+item.name);
+    b.onclick=()=>{if(!busy){run();changed()}};li.append(b)
+   };
+   if(i)action('↑','上移',()=>{[source[i-1],source[i]]=[source[i],source[i-1]]});
+   action('×','移除',()=>{source.splice(i,1);if(item.url){pause();URL.revokeObjectURL(item.url)}});
+   list.append(li)
+  });
+ }
+ const v=videos.length,d=docs.length;
+ $('videoCaption').textContent=v?'分集视频　'+v+' / 5':'选择或拖入分集视频';
+ $('docCaption').textContent=d?'剧本与字幕　'+d+' / 5':'选择或拖入剧本、字幕';
+ $('demoBtn').hidden=!!(v+d);$('clearBtn').hidden=!(v+d||rows.length);
+ $('summary').textContent=busy?'正在本机读取素材…':v+d?
+  [v?v+' 段原片，共 '+clock(videos.reduce((a,x)=>a+x.duration,0)):'',d?d+' 份文字素材，共 '+docs.reduce((a,x)=>a+x.lines.length,0)+' 行':'按时长安排参考点，未识别对白'].filter(Boolean).join('　·　'):
+  '原片、剧本任选其一，也可以一起导入。';
+ $('arrange').disabled=busy;
+ for(const id of ['videos','scripts','pasteBtn','demoBtn','clearBtn'])$(id).disabled=busy;
+}
+async function videoInfo(file){
+ if(!/\.(mp4|mov|mkv|webm|m4v)$/i.test(file.name)||!file.size)throw Error('无法读取视频，请检查格式及大小。');
+ const v=document.createElement('video'),url=URL.createObjectURL(file);
+ v.preload='metadata';v.muted=true;v.playsInline=true;
+ let timeout;
+ try{
+  const duration=await new Promise((resolve,reject)=>{
+   const fail=()=>reject(Error('浏览器无法播放「'+file.name+'」，请改用 H.264 编码的 MP4 文件。'));
+   timeout=setTimeout(fail,15000);v.onerror=fail;
+   v.onloadedmetadata=()=>v.videoWidth&&Number.isFinite(v.duration)&&v.duration>0?resolve(v.duration):fail();
+   v.src=url
+  });
+  if(duration>600)throw Error('「'+file.name+'」超过了单段 10 分钟上限。');
+  return {name:file.name,size:file.size,duration,url}
+ }catch(e){URL.revokeObjectURL(url);throw e}
+ finally{clearTimeout(timeout);v.onloadedmetadata=v.onerror=null;v.removeAttribute('src');v.load()}
+}
+async function add(input,files){
+ if(busy||!files.length)return;
+ const source=input==='videos'?videos:docs,arr=Array.from(files),staged=[];
+ if(arr.length+source.length>5)return error('视频和剧本各最多 5 份，请分批处理。');
+ if(source===videos&&[...videos,...arr].reduce((acc,file)=>acc+file.size,0)>1024**3)return error('视频合计不能超过 1 GB。');
+ busy=true;error('');renderFiles();
+ try{
+  for(const file of arr){
+   if(source===videos)staged.push(await videoInfo(file));
+   else staged.push({name:file.name,...await JuchaoReader.read(file)})
+  }
+  source.push(...staged);dirty=true
+ }catch(e){staged.forEach(v=>{if(v.url)URL.revokeObjectURL(v.url)});error(e.message)}
+ finally{busy=false;renderFiles()}
+}
+for(const [id,area] of [['videos','videoTarget'],['scripts','docTarget']]){
+ $(id).onchange=()=>{const files=[...$(id).files];$(id).value='';add(id,files)};
+ const zone=$(area);
+ zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};
+ zone.ondragleave=()=>zone.classList.remove('over');
+ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');add(id,e.dataTransfer.files)}
+}
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault());
+els('input[name=scheme]').forEach(el=>el.onchange=()=>{dirty=true;error('')});
+function show(to){
+ page=to;error('');pause();
+ ['importPage','boardPage','readyPage'].forEach((id,i)=>$(id).hidden=i!==to);
+ els('nav button').forEach((b,i)=>{
+  if(to===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.classList.toggle('done',i<to)
+ });
+ $('pageTitle').textContent=['新建引流片','编排分镜','H3 制作单'][to];
+ els('.workName').forEach(e=>e.textContent=(sample()?'示例 · ':'')+title);
+ els('.stageInfo').forEach(e=>e.textContent=templates[template]+'　·　'+(to===1?(sample()?'预写示例，逐段可编辑':'模板草稿，逐段可编辑'):'待导入制作台'));
+ if(to===1)renderBoard();
+ if(to===2)renderSheet();
+ $('pageTitle').focus({preventScroll:true});window.scrollTo(0,0)
+}
+function go(to){
+ if(busy||to===page)return;
+ if(!to)return show(0);
+ if(!docs.length&&!videos.length)return error('先选择原片或剧本，或者点右上角「体验示例」。');
+ if(dirty&&edited){
+  return ask('按新素材重新编排？','这会替换当前 18 段草稿，已修改的提示词也会被替换。','重新编排',()=>{edited=false;go(to)})
+ }
+ if(dirty||!rows.length){
+  template=$('assets').elements.scheme.value;
+  title=(docs[0]?.title||videos[0]?.name.replace(/\.[^.]+$/,'')||'新建引流片').trim().slice(0,44)||'新建引流片';
+  rows=JuchaoPlan.build({videos,lines:docs.flatMap(x=>x.lines),template});
+  if(sample())directExample();
+  rows.forEach(r=>{if(r.prompt.length>7000)r.prompt=r.prompt.slice(0,6980)+'…（原文过长，请精简）'});
+  selected=0;dirty=false;edited=false;
+ }
+ if(to===2){
+  const invalid=rows.findIndex(r=>!r.prompt.trim());
+  if(invalid!==-1){selected=invalid;show(1);error('请先补全第 '+(invalid+1)+' 段的提示词。');$('prompt').focus();return}
+ }
+ show(to)
+}
+$('assets').onsubmit=e=>{e.preventDefault();go(1)};
+els('[data-page]').forEach(b=>b.onclick=()=>go(Number(b.dataset.page)));
+$('returnBtn').onclick=()=>go(0);$('reviewBtn').onclick=()=>go(2);$('revise').onclick=()=>go(1);
+function rowButton(row,i){
+ const b=node('button');
+ b.append(node('b',pad(i+1)),node('span',row.title),node('small',clock(i*10)));
+ b.title=row.title;
+ b.onclick=()=>{selected=i;if(page===1)select(i);else go(1)};
+ return b
+}
+function renderBoard(){
+ $('list').replaceChildren();
+ rows.forEach((r,i)=>{
+  if(i===0||i===6)$('list').append(node('h3',i===0?'01　引流开场 · 60 秒':'02　原剧情 · 120 秒'));
+  $('list').append(rowButton(r,i))
+ });
+ select(selected)
+}
+function select(i){
+ if(i<0||i>=rows.length)return;
+ error('');selected=i;
+ const list=$('list'),buttons=els('#list button'),active=buttons[i];
+ buttons.forEach(b=>b.removeAttribute('aria-current'));active.setAttribute('aria-current','true');
+ const area=list.getBoundingClientRect(),rect=active.getBoundingClientRect();
+ if(rect.bottom>area.bottom||rect.top<area.top)list.scrollTop+=rect.top-area.top-area.height/2+rect.height/2;
+ if(rect.right>area.right||rect.left<area.left)list.scrollLeft+=rect.left-area.left-area.width/2+rect.width/2;
+ const r=rows[i],v=videos[r.videoIndex];
+ $('which').textContent='第 '+pad(i+1)+' 段　'+clock(i*10)+' – '+clock(i*10+10);
+ $('prev').disabled=i===0;$('next').disabled=i===17;
+ $('quoted').textContent=r.dialogue?'原句'+(r.speaker?' · '+r.speaker:''):r.action?'原文动作':'镜头安排';
+ $('line').textContent=r.dialogue||r.action||r.title;
+ $('notes').textContent=r.description;$('prompt').value=r.prompt;
+ $('promptSize').textContent=r.prompt.length+' / 7000 字';
+ $('clip').hidden=!v;
+ const token=++trigger;
+ pause();
+ if(v){
+  const player=$('player');
+  player.onloadedmetadata=()=>{if(token===trigger)player.currentTime=r.time};
+  player.src=v.url;origin()
+ }
+}
+function origin(){
+ const r=rows[selected];
+ $('origin').textContent='第 '+(r.videoIndex+1)+' 集 · '+clock(r.time)+' · '+videos[r.videoIndex].name
+}
+$('useTime').onclick=()=>{
+ const r=rows[selected];r.time=Number($('player').currentTime.toFixed(3));edited=true;origin();
+ r.description=r.description.replace(/（[^（）]+）$/,'（已手动核对时间点）');$('notes').textContent=r.description;toast('已记录原片参考点')
+};
+$('prev').onclick=()=>select(selected-1);$('next').onclick=()=>select(selected+1);
+$('prompt').oninput=e=>{
+ rows[selected].prompt=e.target.value;edited=true;error('');$('promptSize').textContent=e.target.value.length+' / 7000 字'
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('prompt').value);toast('已复制本段提示词')}
+ catch{$('prompt').select();toast('已选中提示词，请使用系统复制')}
+};
+function renderSheet(){
+ const container=$('items');container.replaceChildren();
+ rows.forEach((r,i)=>container.append(rowButton(r,i)))
+}
+function download(ext){
+ const items=rows.map((r,i)=>({
+  code:'S'+pad(i+1),seconds:10,name:r.title,refs:[],prompt:r.prompt.trim(),
+  ...(videos.length?{source:{episode:r.videoIndex+1,time:r.time}}:{})
+ }));
+ const data=ext==='json'?JSON.stringify({title,template:templates[template],items},null,2):
+  '\uFEFF'+items.map(r=>r.prompt.replace(/\s*\r?\n\s*/g,' ')).join('\r\n');
+ const a=node('a');a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'-H3.'+ext;
+ a.href=URL.createObjectURL(new Blob([data],{type:ext==='json'?'application/json':'text/plain;charset=utf-8'}));
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('json').onclick=()=>download('json');$('txt').onclick=()=>download('txt');
+$('assets').reset();renderFiles();
+})();
+</script>
+</body>
+</html>
