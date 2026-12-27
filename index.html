@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8Vd8hin4/1/CuKMGuNOr73nb+hbndE/LKWS6E5ncSVQ='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dpcCxVH3ccUFz1qhi1t1lXun3q/oJNG23EjEdOVM1Hs='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1b1c1f">
@@ -119,6 +119,20 @@ aside>.row{margin:24px 20px 15px}
 #line{font-size:17px;margin:7px 0 2px;max-height:150px;overflow:auto}
 #notes{margin:0 0 20px}
 .detail label{font-weight:600}
+#reviewState{font-size:13px;color:var(--muted)}
+#reviewState[data-status=approved],button[data-status=approved] small{color:#147052}
+#reviewState[data-status=rejected],button[data-status=rejected] small{color:var(--rust)}
+#prompt{border-color:#a3a6aa}
+#prompt:focus{outline:2px solid #da4b1f;outline-offset:1px}
+#lastNote{padding:10px 13px;color:#85391a;background:#fff4e9;border-radius:8px;overflow-wrap:anywhere;font-size:14px;white-space:pre-wrap}
+.reviewActions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:13px;margin-top:10px}
+.reviewActions button{min-height:42px;padding:0 15px}
+.reviewActions .plain{padding:0;margin-right:auto}
+#approve{background:#222429;color:white;border-color:#222429}
+#approve:hover{background:#3d3f44}
+#reject{color:var(--rust)}
+#reviewSummary{color:var(--ink)}
+#list button small,#items button small{flex:none}
 #player{display:block;background:#151515;width:100%;max-height:275px;border-radius:10px;margin-top:12px}
 .after{margin-top:18px}
 .sheet>p{color:var(--muted);margin:12px 0 20px;font-size:14px}
@@ -169,6 +183,14 @@ aside>.row{margin:24px 20px 15px}
  .grid{display:block}aside{border-right:0;border-bottom:1px solid var(--line)}aside>.row{display:none}
  #list{height:auto;display:flex;padding:10px;gap:6px}#list h3{display:none}
  #list button{width:auto;gap:0;min-width:42px;justify-content:center;min-height:41px;padding:5px}#list button span,#list button small{display:none}
+ #list button{position:relative}
+ #list button[data-status=approved]::after,#list button[data-status=rejected]::after{position:absolute;top:0;right:2px;font-size:11px;font-weight:700;content:'✓';color:#147052}
+ #list button[data-status=rejected]::after{content:'↩';color:var(--rust)}
+ .reviewActions button{padding:0 11px;font-size:13px;min-height:44px}
+ .reviewActions .plain{flex:1 0 100%;justify-content:flex-start;min-height:32px}
+ .reviewActions button:not(.plain){flex:1 0 auto}
+ #promptSize{font-size:11px}
+ #copy{font-size:12px}
  textarea{font-size:16px}.detail{padding:14px}#which{font-size:15px}.pair{gap:4px}
  #original{margin-top:12px}#line{font-size:16px}
  .project,.sheet>.row:first-child{align-items:start;flex-direction:column;gap:4px}
@@ -312,8 +334,17 @@ aside>.row{margin:24px 20px 15px}
     </div>
     <div id="original"><div class="sub" id="quoted"></div><p id="line"></p></div>
     <p id="notes"></p>
-    <label for="prompt">H3 分镜提示词</label><textarea id="prompt" rows="5" name="prompt" maxlength="7000"></textarea>
+    <div class="row editHead"><label for="prompt">H3 分镜提示词</label><span id="reviewState" role="status"></span></div>
+    <textarea id="prompt" rows="5" name="prompt" maxlength="7000" aria-describedby="promptSize" placeholder="在这里直接修改镜头、表演和对白"></textarea>
     <div class="row"><span class="sub" id="promptSize"></span><button id="copy" class="plain">复制本段提示词</button></div>
+    <p id="lastNote" hidden></p>
+    <div class="reviewActions">
+     <button id="restorePrompt" class="plain" hidden>恢复上一版</button>
+     <button id="reject" class="secondary" aria-haspopup="dialog">打回修改</button>
+     <button id="approve" class="secondary">审核通过</button>
+     <button id="rewrite" class="secondary" hidden>重新生成提示词</button>
+     <button id="resubmit" class="primary" hidden>重新送审</button>
+    </div>
    </div>
   </div>
   <div class="row after"><button id="returnBtn" class="secondary">返回素材</button><button id="reviewBtn" class="primary">查看制作单<svg class="i"><use href="#nextI"/></svg></button></div>
@@ -324,8 +355,8 @@ aside>.row{margin:24px 20px 15px}
    <p>共 18 段 · 3 分钟 · 9:16 竖屏 · MiniMax H3 标准版</p>
    <div class="rail"><span>00:00 – 01:00　开场</span><span>01:00 – 03:00　原剧情</span></div>
    <div id="items"></div>
-   <p class="how">导出 JSON 后，在本机 H3 制作台选择「手动写提示词」，导入文件并建立分镜。制作单仅包含文字与参考时间，不含原片。正式生成在制作台内提交。</p>
-   <div class="row exports"><button id="revise" class="secondary">修改分镜</button><button id="txt" class="secondary">下载 TXT</button><button id="json" class="primary"><svg class="i"><use href="#dlI"/></svg>导出制作单</button></div>
+   <p class="how"><strong id="reviewSummary"></strong> 点击任一段可返回修改。JSON 包含提示词、审核状态、最近一次打回意见和参考时间，不含原片。导入本机 H3 制作台后，请核对提示词再提交视频生成。</p>
+   <div class="row exports"><button id="revise" class="secondary">修改分镜</button><button id="txt" class="secondary">下载 TXT</button><button id="json" class="primary"><svg class="i"><use href="#dlI"/></svg><span id="jsonTitle">导出制作单</span></button></div>
   </div>
  </section>
  <footer>剧潮 · 网页审阅版<span>浏览器按模板编排，不调用云端模型。刷新后清空本次内容。</span></footer>
@@ -334,8 +365,16 @@ aside>.row{margin:24px 20px 15px}
  <div class="row"><h2 id="howTitle">使用指南</h2><button class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
  <h3>导入素材</h3><p>按剧情顺序添加最多 5 集原片，或直接导入剧本和字幕。视频合计不超过 1 GB，浏览器支持的编码可以直接播放。没有素材时，点「体验示例」查看原创短剧的完整分镜。</p>
  <h3>核对分镜</h3><p>前 6 段用开场模板调整叙事顺序，后 12 段按原剧情向前推进。网页根据文字和时间码编排草稿，未识别语音和画面内容。只有视频时按时长分配参考点，请逐段核对、补充动作与对白。</p>
- <h3>交给制作台</h3><p>提示词可以修改、复制或导出。TXT 适合审阅，JSON 可导入本机 H3 制作台的手动项目。网页不会调用付费接口，也不会保存历史。离开页面前请先导出。</p>
+ <h3>修改与复审</h3><p>点击提示词直接编辑。需要返工时点「打回修改」填写意见，手动修改或用本地模板改写这一段，再点「重新送审」。网页仅记录本次审阅，不会发送给其他人或生成视频。</p>
+ <h3>交给制作台</h3><p>TXT 适合审阅，JSON 可导入本机 H3 制作台的手动项目。网页不会调用付费接口，也不会保存历史。离开页面前请先导出。</p>
 </dialog>
+<dialog id="rejectBox" aria-labelledby="rejectTitle"><form id="reviewForm" action="#" method="post">
+ <div class="row"><h2 id="rejectTitle">打回修改</h2><button type="button" class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
+ <label for="reviewNote">修改意见</label>
+ <textarea id="reviewNote" name="reviewNote" rows="4" required maxlength="300" placeholder="例如，语气太生硬，先看向对方，停半拍再开口。"></textarea>
+ <p>仅打回本段提示词，保留这一版供对照。</p>
+ <div class="row"><button type="button" class="close secondary">取消</button><button class="primary" type="submit">确认打回</button></div>
+</form></dialog>
 <dialog id="pasteBox" aria-labelledby="pasteTitle"><form id="typeForm" action="#" method="post">
  <div class="row"><h2 id="pasteTitle">粘贴剧本</h2><button type="button" class="close" aria-label="关闭"><svg class="i"><use href="#xI"/></svg></button></div>
  <label for="typed">剧本内容</label><textarea id="typed" name="typed" required rows="9" maxlength="100000" placeholder="建议每句对白单独一行，保留说话人和台词。"></textarea>
@@ -620,7 +659,28 @@ aside>.row{margin:24px 20px 15px}
       return { title, dialogue, speaker, description, prompt, action: row && !dialogue ? row.text : '', ...location };
     });
   }
-  window.JuchaoPlan = Object.freeze({build});
+  // Reframe one shot without changing the script selection or reference point.
+  function revise(row, comment) {
+    const original = row.prompt.trim().split('\n\n【本段修订】')[0];
+    const suggestions = [];
+    if (/表情|语气|声音|说话|台词|自然|生硬|僵硬|口型|对白/.test(comment)) {
+      suggestions.push(row.dialogue ?
+        '听完对方再接话，在原句的停顿处换气，句末放轻。仅发言人开口，其他人用视线回应。' :
+        '保持无对白，用一次视线转移表现情绪，不安排额外口型。');
+    }
+    if (/镜头|运镜|构图|抖|近景|远景|特写/.test(comment)) {
+      suggestions.push('稳住机位，保持人物视线方向和空间关系，镜头随主要动作自然停下。');
+    }
+    if (/穿帮|一致|变脸|衣服|服装|道具|手指/.test(comment)) {
+      suggestions.push('对齐上一镜的人脸、服装和道具位置，动作衔接时检查双手与物品接触处。');
+    }
+    if (!suggestions.length) suggestions.push('只调整此处的表演和镜头，不新增剧情或人物。');
+    const anchor = row.dialogue ? '保留原句“' + row.dialogue + '”' :
+      row.action ? '沿用原文动作“' + row.action + '”' : '沿用选定的原片参考点。';
+    const body = original || '竖屏 9:16，10 秒。' + anchor;
+    return body + '\n\n【本段修订】' + suggestions.join('') + '以本次要求为准。' + comment;
+  }
+  window.JuchaoPlan = Object.freeze({build,revise});
 })();
 
 (() => {
@@ -713,6 +773,7 @@ function reset(){
  pause();for(const video of videos)URL.revokeObjectURL(video.url);
  videos.length=docs.length=0;rows=[];dirty=false;edited=false;selected=0;
  $('assets').reset();$('typed').value='';$('prompt').value='';$('line').textContent='';
+ $('reviewForm').reset();$('lastNote').textContent='';$('rejectTitle').textContent='打回修改';
  $('list').replaceChildren();$('items').replaceChildren();
  error('');renderFiles();show(0)
 }
@@ -808,14 +869,17 @@ function go(to){
  if(!to)return show(0);
  if(!docs.length&&!videos.length)return error('先选择原片或剧本，或者点右上角「体验示例」。');
  if(dirty&&edited){
-  return ask('按新素材重新编排？','这会替换当前 18 段草稿，已修改的提示词也会被替换。','重新编排',()=>{edited=false;go(to)})
+  return ask('按新素材重新编排？','这会替换当前 18 段草稿及其审核记录。','重新编排',()=>{edited=false;go(to)})
  }
  if(dirty||!rows.length){
   template=$('assets').elements.scheme.value;
   title=(docs[0]?.title||videos[0]?.name.replace(/\.[^.]+$/,'')||'新建引流片').trim().slice(0,44)||'新建引流片';
   rows=JuchaoPlan.build({videos,lines:docs.flatMap(x=>x.lines),template});
   if(sample())directExample();
-  rows.forEach(r=>{if(r.prompt.length>7000)r.prompt=r.prompt.slice(0,6980)+'…（原文过长，请精简）'});
+  rows.forEach(r=>{
+   if(r.prompt.length>7000)r.prompt=r.prompt.slice(0,6980)+'…（原文过长，请精简）';
+   r.review={status:'pending',version:1,note:''}
+  });
   selected=0;dirty=false;edited=false;
  }
  if(to===2){
@@ -827,10 +891,18 @@ function go(to){
 $('assets').onsubmit=e=>{e.preventDefault();go(1)};
 els('[data-page]').forEach(b=>b.onclick=()=>go(Number(b.dataset.page)));
 $('returnBtn').onclick=()=>go(0);$('reviewBtn').onclick=()=>go(2);$('revise').onclick=()=>go(1);
+const states={pending:'待审核',rejected:'已打回',approved:'已通过'};
+function markButton(b,row,i){
+ const {status}=row.review;
+ b.dataset.status=status;
+ b.querySelector('small').textContent=status==='pending'?clock(i*10):states[status];
+ b.title=row.title+' · '+states[status];
+ b.setAttribute('aria-label','第 '+(i+1)+' 段，'+b.title);
+}
 function rowButton(row,i){
  const b=node('button');
  b.append(node('b',pad(i+1)),node('span',row.title),node('small',clock(i*10)));
- b.title=row.title;
+ markButton(b,row,i);
  b.onclick=()=>{selected=i;if(page===1)select(i);else go(1)};
  return b
 }
@@ -855,8 +927,7 @@ function select(i){
  $('prev').disabled=i===0;$('next').disabled=i===17;
  $('quoted').textContent=r.dialogue?'原句'+(r.speaker?' · '+r.speaker:''):r.action?'原文动作':'镜头安排';
  $('line').textContent=r.dialogue||r.action||r.title;
- $('notes').textContent=r.description;$('prompt').value=r.prompt;
- $('promptSize').textContent=r.prompt.length+' / 7000 字';
+ $('notes').textContent=r.description;$('prompt').value=r.prompt;reviewUI();
  $('clip').hidden=!v;
  const token=++trigger;
  pause();
@@ -871,12 +942,83 @@ function origin(){
  $('origin').textContent='第 '+(r.videoIndex+1)+' 集 · '+clock(r.time)+' · '+videos[r.videoIndex].name
 }
 $('useTime').onclick=()=>{
- const r=rows[selected];r.time=Number($('player').currentTime.toFixed(3));edited=true;origin();
+ const r=rows[selected],time=Number($('player').currentTime.toFixed(3));
+ if(time!==r.time)beginEdit(r);
+ r.time=time;edited=true;origin();reviewUI();
  r.description=r.description.replace(/（[^（）]+）$/,'（已手动核对时间点）');$('notes').textContent=r.description;toast('已记录原片参考点')
 };
 $('prev').onclick=()=>select(selected-1);$('next').onclick=()=>select(selected+1);
+function snapshot(r){
+ return {prompt:r.prompt,time:r.time,description:r.description}
+}
+function beginEdit(r){
+ if(r.review.status==='approved'){
+  r.previous=snapshot(r);r.review.version++;r.review.status='pending';
+ }else if(!r.previous)r.previous=snapshot(r);
+}
+function differs(r){
+ return r.previous&&(r.prompt.trim()!==r.previous.prompt.trim()||r.time!==r.previous.time)
+}
+function reviewUI(){
+ const r=rows[selected],{status,version,note}=r.review,rejected=status==='rejected',changed=!!differs(r);
+ $('reviewState').textContent='第 '+version+' 版 · '+(rejected&&changed?'待重新送审':states[status]);
+ $('reviewState').dataset.status=status;
+ $('promptSize').textContent=r.prompt.length+' / 7000 字 · 本页可编辑';
+ $('lastNote').hidden=!note;
+ $('lastNote').textContent=note?((rejected?'修改意见':'上次意见')+'　'+note):'';
+ $('restorePrompt').hidden=!changed;
+ $('reject').hidden=$('approve').hidden=rejected;
+ $('approve').disabled=!r.prompt.trim();
+ $('approve').textContent=status==='approved'?'撤销通过':'审核通过';
+ $('rewrite').hidden=$('resubmit').hidden=!rejected;
+ $('resubmit').disabled=!changed||!r.prompt.trim();
+ markButton(els('#list button')[selected],r,selected)
+}
+function setPrompt(value){
+ const r=rows[selected];beginEdit(r);
+ r.prompt=value;edited=true;error('');reviewUI()
+}
 $('prompt').oninput=e=>{
- rows[selected].prompt=e.target.value;edited=true;error('');$('promptSize').textContent=e.target.value.length+' / 7000 字'
+ setPrompt(e.target.value)
+};
+$('approve').onclick=()=>{
+ const r=rows[selected];
+ if(!r.prompt.trim()||r.review.status==='rejected')return;
+ r.review.status=r.review.status==='approved'?'pending':'approved';
+ edited=true;reviewUI();toast('第 '+(selected+1)+' 段'+states[r.review.status])
+};
+$('reject').onclick=()=>{
+ $('rejectTitle').textContent='打回第 '+(selected+1)+' 段';
+ $('reviewNote').setCustomValidity('');$('reviewNote').value='';
+ $('rejectBox').showModal();$('reviewNote').focus()
+};
+$('reviewNote').oninput=()=>$('reviewNote').setCustomValidity('');
+$('reviewForm').onsubmit=e=>{
+ e.preventDefault();
+ const field=$('reviewNote'),note=field.value.trim(),r=rows[selected];
+ if(!note){field.setCustomValidity('请填写修改意见。');field.reportValidity();return}
+ r.previous=snapshot(r);r.review.note=note;r.review.status='rejected';edited=true;
+ $('rejectBox').close();reviewUI();$('prompt').focus();toast('已打回。直接编辑或按意见改写本段。')
+};
+$('rewrite').onclick=()=>{
+ const r=rows[selected],value=JuchaoPlan.revise(r,r.review.note);
+ if(value.length>7000)return toast('提示词已接近上限，请先精简后再改写。');
+ if(value===r.prompt)return toast('已应用本次意见，可以继续编辑或重新送审。');
+ $('prompt').value=value;setPrompt(value);$('prompt').focus();$('prompt').scrollTop=$('prompt').scrollHeight;
+ toast('已用本地模板改写本段，请核对后重新送审。')
+};
+$('resubmit').onclick=()=>{
+ const r=rows[selected];if(!r.prompt.trim()||!differs(r)||r.review.status!=='rejected')return;
+ r.review.version++;r.review.status='pending';edited=true;reviewUI();$('approve').focus();
+ toast('本段已进入待审核状态，可再次通过或打回。')
+};
+$('restorePrompt').onclick=()=>{
+ const r=rows[selected];if(!differs(r))return;
+ ask('恢复上一版？','只恢复本段上次保留的提示词和参考时间。当前修改将被替换，需要重新审核。','恢复上一版',()=>{
+  Object.assign(r,r.previous);edited=true;
+  if(r.review.status!=='rejected'){r.review.version++;r.review.status='pending'}
+  select(selected);$('prompt').focus()
+ })
 };
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('prompt').value);toast('已复制本段提示词')}
@@ -884,11 +1026,14 @@ $('copy').onclick=async()=>{
 };
 function renderSheet(){
  const container=$('items');container.replaceChildren();
- rows.forEach((r,i)=>container.append(rowButton(r,i)))
+ rows.forEach((r,i)=>container.append(rowButton(r,i)));
+ const count=status=>rows.filter(r=>r.review.status===status).length;
+ $('reviewSummary').textContent='提示词通过 '+count('approved')+' 段，待审核 '+count('pending')+' 段，打回 '+count('rejected')+' 段。';
+ $('jsonTitle').textContent=count('approved')===rows.length?'导出制作单':'导出草稿 JSON'
 }
 function download(ext){
  const items=rows.map((r,i)=>({
-  code:'S'+pad(i+1),seconds:10,name:r.title,refs:[],prompt:r.prompt.trim(),
+  code:'S'+pad(i+1),seconds:10,name:r.title,refs:[],prompt:r.prompt.trim(),review:r.review,
   ...(videos.length?{source:{episode:r.videoIndex+1,time:r.time}}:{})
  }));
  const data=ext==='json'?JSON.stringify({title,template:templates[template],items},null,2):
