@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5fkGhVkGR9TujlhuJNPU5tm1VcVSn7hmub2dWbPAIrw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+i4qqlGh0oXTw4LyxbBaTOetCLwiUGFvCcTETxnrgCw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1b1c1f">
@@ -594,9 +594,23 @@ aside>.row{margin:24px 20px 15px}
     rush:{name:'极速反击',rate:6.1,inAt:0.1,beat:'抢先起句，弱读衔接词，反击处利落收声'},
     story:{name:'剧情自然',rate:4.6,inAt:0.3,beat:'生活化接话，按意群换气，尾音干净'}
   };
+  // Estimate the spoken length of common amounts without changing the original line.
+  function units(line) {
+    return (line.match(/[0-9]+|[A-Za-z]+|[\p{L}\p{N}]/gu)||[]).reduce((sum,x)=>{
+      if(!/^[0-9]+$/.test(x))return sum+1;
+      if(x[0]==='0'||x.length>4)return sum+x.length;
+      let zero=false;
+      for(let i=0;i<x.length;i++){
+        if(x[i]==='0'){zero=true;continue}
+        sum+=Number(zero)+Number(!(i===0&&x.length===2&&x[i]==='1'))+Number(i<x.length-1);
+        zero=false;
+      }
+      return sum;
+    },0);
+  }
   function cadence(row,key) {
     const pace=Object.hasOwn(speeds,key)?key:'fast',spec=speeds[pace];
-    const line=row.dialogue||'',n=(line.match(/[\p{L}\p{N}]/gu)||[]).length;
+    const line=row.dialogue||'',n=units(line);
     const focus=patterns.demand.test(line)?'开头用力，过程压低，关键字咬实即收。':
       patterns.turn.test(line)?'转折前压低，揭示处提亮，最后几个字轻收。':
       patterns.question.test(line)?'前半句连贯推进，疑问落在关键词，句尾不拉长。':
@@ -611,13 +625,20 @@ aside>.row{margin:24px 20px 15px}
       const end=(start+duration).toFixed(1);
       overload=Number(end)>9.8;
       const range=start+'–'+end+' 秒';
-      paceSummary='原句 '+n+' 字，约 '+spec.rate+' 字/秒，'+(overload?'预计需 '+duration+' 秒，超出单段窗口，请按原句拆段。':'建议在 '+range+'内说完。');
+      const accent=line.match(/[0-9一二三四五六七八九十百千两]+(?:万|亿|年半|个月|天|块)/u)||
+        line.match(/全部|立刻|休想|不许|签了|住手|换新的|试试|算账|不还|全款|婚前|没见着|凭什么|过户|原来|竟然|到底|真相|谁/);
+      const word=accent?'重读「'+accent[0]+'」。':'';
+      const tail=Number(end)<5?'后 '+(10-end).toFixed(1)+' 秒用原有动作衔接。':'';
+      paceSummary='约 '+spec.rate+' 字/秒，'+(overload?'预计需 '+duration+' 秒，超出单段窗口，请按原句拆段。':'建议在 '+range+'内说完。'+word+tail);
       const windowText=overload?'约需 '+duration+' 秒，超出本段时长，先按原句自然断点拆段，不抢读、不删词。':
         range+'按原句发声，'+(turn?'仅在剧情转折处短停约 0.15 秒。':'不留刻意停顿。');
-      const picture=patterns.detail.test(line)?'若原画面已有对应物件，在信息词处切入细节，声音连贯。':
-        '重音落点对齐原有表演，画面与台词同时推进。';
+      const moment=accent?Math.min(Number(end),start+units(line.slice(0,accent.index))/spec.rate):0;
+      const pivot=word&&!overload?'约 '+moment.toFixed(1)+' 秒'+word:'';
+      const picture=patterns.detail.test(line)?'信息词落下就切入原画面已有的物件细节，接手部动作，声音连贯。':
+        patterns.question.test(line)?'问句尾字未落先切到被问者，接住视线变化，保留问话声。':
+        '在重音处切到动作的承受方，声音跨切，沿视线回到主动方。';
       paceText=intro+'首帧入戏，约 '+start+' 秒开口，目标约 '+spec.rate+' 字/秒。'+
-        windowText+spec.beat+'，字头清楚。'+focus+picture+
+        windowText+spec.beat+'，字头清楚。'+focus+pivot+picture+tail+
         '句末衔接原有动作或场景细节，环境声连续。不拉长反应，不加戏，缺少后续素材时预留剪点。';
     }else{
       paceSummary='本段无已标注对白，按动作编排，保留现场声。';
@@ -650,7 +671,9 @@ aside>.row{margin:24px 20px 15px}
         if (!value) continue;
         const flags = {};
         for (const [key,re] of Object.entries(patterns)) flags[key] = Number(re.test(value));
-        const score = 4 * flags.demand + 2 * flags.question + 3 * flags.turn + 2 * flags.detail + Number(spoken);
+        const size=units(value);
+        const score = 4 * flags.demand + 2 * flags.question + 3 * flags.turn + 2 * flags.detail + Number(spoken)+
+          (spoken && size>=23 && size<=39 ? 2 : 0);
         result.push({ text:value, speaker, spoken, flags, score, stamp:index===0 ? line.time : null });
         if (result.length >= 30000) return result;
       }
@@ -736,6 +759,9 @@ aside>.row{margin:24px 20px 15px}
   function revise(row, comment) {
     const original = row.revision ? row.prompt.replace(row.revision,'').trim() : row.prompt.trim();
     const suggestions = [];
+    if (/太慢|拖沓|节奏快|加快|快一?点|磨叽|拖拉|不够爽/.test(comment)) {
+      suggestions.push('开口贴住第一个动作，压缩句间气口，金额和否定词咬清。重音一落就反打，话尾跨过切点，接下一步动作，删掉空等。');
+    }
     if (/表情|语气|声音|说话|台词|自然|生硬|僵硬|口型|对白/.test(comment)) {
       suggestions.push(row.dialogue ?
         '接话紧凑，按原句意群换气，字头清楚。保持原有声源，非发言人不跟读。' :
